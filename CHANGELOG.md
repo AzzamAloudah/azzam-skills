@@ -1,5 +1,13 @@
 # الجديد | What's new
 
+## 2.1.0 (2026-12-22)
+
+- سطر صغير في آخر الملف وآخر شاشة في الفيديو يذكر المهارة ومن بناها، وتقدر تطلب حذفه
+
+English
+
+- One small line at the end of the PDF and on the video's closing screen names the skill and who built it, and you can ask to leave it out
+
 ## 2.0.0 (2026-12-22)
 
 - المهارتان تعملان لدرس واحد أو ملف ميدتيرم أو مادة كاملة

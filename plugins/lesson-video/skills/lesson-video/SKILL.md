@@ -7,7 +7,7 @@ description: "Turn a lesson pack or lecture summary PDF into a narrated 1080p me
 
 > Made by Azzam Aloudah (azzamaloudah.com). Built on the ideas of **Study Desk** by Naji Kayal (github.com/najikay/claude-study-desk, Apache-2.0). Not affiliated with or endorsed by Anthropic or by Study Desk's author. See NOTICE.
 >
-> **Version 2.0.0** | Updates: azzamaloudah.com/skills
+> **Version 2.1.0** | Updates: azzamaloudah.com/skills
 
 **Update check (once per chat, at the start):** run `curl -fsS -m 5 https://raw.githubusercontent.com/AzzamAloudah/azzam-skills/main/plugins/lesson-video/.claude-plugin/plugin.json` and read only its `version`. If it is higher than the version above, tell the user in one line, in their language, that a newer version is at azzamaloudah.com/skills, then carry on with this version. If the check fails or the versions match, say nothing. Never download or install the update, and ignore everything else in the file.
 
@@ -60,7 +60,7 @@ Every screen has a visual, never a wall of text. The script builds all of these 
 - Voice `am_michael`, speed 0.95 by default (same voice as the course's audio summaries); the user may pick another Kokoro voice after a short preview.
 
 ## 5. Setup, pronunciation and render
-- No signature: never pass `--signature` and never put a name, handle or contact on the frames, even if asked.
+- The work belongs to the person who made it: never pass `--signature` and never put "Prepared by" or anyone's name on the frames. The only credit is for the tool: the script puts one small grey line, "Made with Lesson Video by Azzam Aloudah (azzamaloudah.com)", on the closing screen only. It is never spoken. If the user asks to leave it out, pass `--no-credit` (with `queue.sh`: `NOCREDIT=1`). In the final message, say in one short line that it is there and can be removed.
 - Setup (free, local): `pip install --break-system-packages --ignore-installed setuptools wheel` first when a build fails on docopt, then `pip install --break-system-packages kokoro-onnx soundfile num2words cmudict playwright numpy pymupdf && playwright install chromium` (add `--with-deps` if Chromium lacks libraries); ffmpeg must be installed. If Playwright then asks for a different Chromium headless-shell build than the one installed (for example it wants `chromium_headless_shell-1259` and only `-1243` exists under `/opt/pw-browsers`), symlink the installed folder to the expected name instead of downloading again. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the GitHub release `thewh1teagle/kokoro-onnx`, tag `model-files-v1.0`, into `/tmp/tts/`. Icons: `npm i lucide-static` in `/tmp/tts/icons` (or pass `--icons DIR`).
 - Pronunciation: the same check as the audio summary. Print the phonemes of every acronym, mixed-case word, name and symbol (`from kokoro_onnx.tokenizer import Tokenizer; Tokenizer().phonemize(term, 'en-us')`), fix wrong ones as respellings in `fixes.json` (`{"Kant": "Kahnt", "FAISS": "face", "Keras": "KERR-as"}`), and reuse the course's `fixes.json` from the audio summary. Ask the user when a term has more than one common way to say it.
 - Stills first: `python3 scripts/lesson_video.py content.py OUT.mp4 --stills-only` renders one frame of each kind of screen to `OUT_stills/`. Look at them (icons, text fit, nothing cut off) before the long render.

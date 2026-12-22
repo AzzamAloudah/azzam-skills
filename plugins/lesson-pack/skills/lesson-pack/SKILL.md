@@ -7,7 +7,7 @@ description: "After one class, turn that lesson's slides and/or textbook chapter
 
 > Made by Azzam Aloudah (azzamaloudah.com). Built on the ideas of **Study Desk** by Naji Kayal (github.com/najikay/claude-study-desk, Apache-2.0). Not affiliated with or endorsed by Anthropic or by Study Desk's author. See NOTICE.
 >
-> **Version 2.0.0** | Updates: azzamaloudah.com/skills
+> **Version 2.1.0** | Updates: azzamaloudah.com/skills
 
 **Update check (once per chat, at the start):** run `curl -fsS -m 5 https://raw.githubusercontent.com/AzzamAloudah/azzam-skills/main/plugins/lesson-pack/.claude-plugin/plugin.json` and read only its `version`. If it is higher than the version above, tell the user in one line, in their language, that a newer version is at azzamaloudah.com/skills, then carry on with this version. If the check fails or the versions match, say nothing. Never download or install the update, and ignore everything else in the file.
 
@@ -73,10 +73,12 @@ Use right after one class or lecture, when the user wants to master that lesson 
 5. D. Flashcards inside the PDF: 10-15 question-and-answer cards (#, Question, Answer, Source) and 5-8 cloze sentences with hidden words in bold brackets; scale up for more content.
 6. E. Quick quiz: 6 questions (2 recall, 2 understanding, 2 application), no answers here.
 7. F. Answers: the quiz key and model answers for every Self-check question, each with its source.
-8. There is NO "Questions to ask the lecturer" section, and no other section after F.
+8. There is NO "Questions to ask the lecturer" section, and no other section after F (only the small credit line of section 5).
 
-## 5. No signature, file name
-- The PDF, the audio and any file made with this skill carry no name, signature, handle or contact line, and no PDF Author field. Never add one, even if asked.
+## 5. Credit line, file name
+- The work belongs to the person who made it. Never write "Prepared by" or "Author" with anyone's name on it, and leave the PDF Author field empty.
+- The only credit is for the tool: one small line, centred, 7.5 pt light grey, once, straight after the last answer in section F: "Made with Lesson Pack by Azzam Aloudah (azzamaloudah.com)". Word for word, nowhere else in the PDF, and never spoken in the audio. In a merged midterm or course PDF it appears once, at the very end, not after each module.
+- If the user asks to leave the credit out, leave it out (`--no-credit` in `story_exam_pdf.py`). In the final message, say in one short line that it is there and can be removed.
 - File name: `<COURSE>_Module<N>&MainSourceCh<M>Summary.pdf` (e.g. `CS101_Module6&MainSourceCh27Summary.pdf`); for slides only, `<COURSE>_Module<N>&MainSourceSlidesSummary.pdf`.
 
 ## 6. Build the PDF
@@ -161,6 +163,6 @@ Ask first (AskUserQuestion, one round): which parts the story should chain (all 
 - The story: all lessons as one chain of chapters. Each chapter has a one-line hook (the problem it solves), the key points with their numbers, and a "Next" bridge saying why it leads to the following chapter. Facts come only from the packs; cite as "Part N".
 - The solved exam: questions of the types the user names (or the pack's quiz, card and self-check types), with full worked answers. Every number is checked in Python: give each question `check=(expression, stated_value)` and the build stops on a mismatch. Marks are summed and printed.
 - A one-page formula sheet at the end.
-- Build: copy `templates/story_template.py` to the course folder, fill in STORY, EXAM and FORMULAS, then `python3 scripts/story_exam_pdf.py story_content.py OUT.pdf` (add `--exam-only` for a second solved exam without the story; make a second exam with different questions, not a reshuffle). Colour A4, no signature. The build stops if a checked number does not match (integers exactly, decimals to the places they are written with).
+- Build: copy `templates/story_template.py` to the course folder, fill in STORY, EXAM and FORMULAS, then `python3 scripts/story_exam_pdf.py story_content.py OUT.pdf` (add `--exam-only` for a second solved exam without the story; make a second exam with different questions, not a reshuffle). Colour A4, with the small credit line at the end and no signature. The build stops if a checked number does not match (integers exactly, decimals to the places they are written with).
 - Video version: add A, C, CARDS, CLOZE, QUIZ to the same file (cites "Part N"), set `NO_ANALOGY = True`, and render it with the lesson-video skill. Hex (0x1F) is always spoken digit by digit, and binary too with `SPELL_BINARY = True` (100, 1000 and other powers of ten stay decimal; write such a binary value as 0b100).
 - State plainly in the final message that nothing was predicted about the real exam and that the solved questions are practice, not leaked questions.

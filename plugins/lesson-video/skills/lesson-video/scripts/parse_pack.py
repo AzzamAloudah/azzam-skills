@@ -96,7 +96,7 @@ for pn in range(first, last):
             if l['y'] > 782: continue
             if l['bold'] and l['size'] >= BODY * 1.05 and l['x'] < colx[0] - 1: break
             if re.match(r'^(Fill in the blanks|[A-F]\. |B[12]\. |Question cards|Self-check|Quiz answers)', l['text']) and l['x'] < colx[0] - 1: break
-            if l['text'].startswith((COURSE + ' -', COURSE + ' Full', 'Prepared by')): continue
+            if l['text'].startswith((COURSE + ' -', COURSE + ' Full', 'Prepared by', 'Made with Lesson Pack')): continue
             body.append(l)
         if not body: continue
         col_of = lambda x: max(k for k in range(len(colx)) if x >= colx[k] - 3)
@@ -117,7 +117,7 @@ for pn in range(first, last):
             sp = [s for s in l['spans'] if s['text'].strip() or s['text'] == ' ']
             if not sp: continue
             txt = ''.join(s['text'] for s in sp)
-            if txt.startswith('Prepared by') or txt.startswith(COURSE + ' Full Course Summary') or re.match(re.escape(COURSE) + r' - Module \d+.* - page \d+', txt): continue
+            if txt.startswith(('Prepared by', 'Made with Lesson Pack')) or txt.startswith(COURSE + ' Full Course Summary') or re.match(re.escape(COURSE) + r' - Module \d+.* - page \d+', txt): continue
             first_sp = next(s for s in sp if s['text'].strip())
             items.append(('line', pn, l['bbox'][1], l['bbox'][0], first_sp['size'], bool(first_sp['flags'] & 16), span_text(sp), txt))
 items.sort(key=lambda it: (it[1], it[2]))

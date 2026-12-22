@@ -20,6 +20,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 
 ap = argparse.ArgumentParser(); ap.add_argument('content'); ap.add_argument('out')
 ap.add_argument('--exam-only', action='store_true'); ap.add_argument('--no-story', action='store_true')
+ap.add_argument('--no-credit', action='store_true', help='leave the small "Made with" line off the end')
 ap.add_argument('--signature', default='', help='footer line on every page; only when the user asked for a signed copy')
 A = ap.parse_args()
 spec = importlib.util.spec_from_file_location('c', A.content); C = importlib.util.module_from_spec(spec); spec.loader.exec_module(C)
@@ -85,4 +86,5 @@ if STORY and not (A.exam_only or A.no_story):
     S += [Paragraph('The one story', H2)] + [x for i, ch in enumerate(STORY, 1) for x in chapter(i, ch)]
 if EXAM: S += [Paragraph(f"Solved exam ({sum(e.get('marks', 0) for e in EXAM)} marks)", H2)] + [question(i, e) for i, e in enumerate(EXAM, 1)]
 if FORM and not A.exam_only: S += [PageBreak(), Paragraph('Formula sheet', H2), Table([[Paragraph(f'<b>{md(n)}</b>', BODY), Paragraph(md(f), BODY), Paragraph(md(nt), SMALL)] for n, f, nt in FORM], colWidths=[40 * mm, 70 * mm, 60 * mm], style=TableStyle([('GRID', (0, 0), (-1, -1), .4, BEIGE), ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ROWBACKGROUNDS', (0, 0), (-1, -1), [white, CREAM])]))]
+if not A.no_credit: S += [Spacer(1, 14), Paragraph('Made with Lesson Pack by Azzam Aloudah (azzamaloudah.com)', st('cr', size=7.5, lead=10, textColor=Color(.55, .55, .55), alignment=1))]
 doc.build(S); print('wrote', A.out)

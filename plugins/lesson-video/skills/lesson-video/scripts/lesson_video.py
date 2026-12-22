@@ -26,6 +26,7 @@ from speech import Voice, to_speech, check, rescue, words_to_review, SR
 ap = argparse.ArgumentParser()
 ap.add_argument('content'); ap.add_argument('out')
 ap.add_argument('--course-spoken'); ap.add_argument('--signature', default='')
+ap.add_argument('--no-credit', action='store_true', help='leave the small "Made with" line off the closing screen')
 ap.add_argument('--voice', default='am_michael'); ap.add_argument('--speed', type=float, default=0.95)
 ap.add_argument('--fix'); ap.add_argument('--tts', default='/tmp/tts'); ap.add_argument('--icons', default='/tmp/tts/icons/node_modules/lucide-static/icons')
 ap.add_argument('--work', default='/tmp/vidwork'); ap.add_argument('--stills-only', action='store_true')
@@ -327,10 +328,11 @@ countdown('Quiz', lambda t: body_map(empty=True) + f'<div style="position:absolu
 beat('Quiz', body_map(fill=fill), 'Here is the full map. ' + ' '.join(f'Part {n(i)}, {s}: {plain(fill[i]).replace(" · ", ", ")}.' for i, s in enumerate(SECS)), 1.5, key=True)
 beat('Quiz', body_end([('Read the summary once more today', 'book-open'), ('Re-watch only the recall checks tomorrow, in 3 days and in a week', 'calendar-days'),
                        ('Go back to every question you missed', 'rotate-ccw')]),
-     'What to do next. Read the summary once more today. Re-watch only the recall checks tomorrow, then in three days, then in a week. And go back to every question you missed.', 2.0, key=True)
+     'What to do next. Read the summary once more today. Re-watch only the recall checks tomorrow, then in three days, then in a week. And go back to every question you missed.', 2.0, key='end')   # 'end': the closing screen, the only one with the credit line
 
 # ---------------------------------------------------------------- never stop: failing lines are fixed and logged by speech.py
 CSS = f"body{{margin:0;width:1920px;height:1080px;font-family:'Liberation Sans',Arial,sans-serif;background:{CREAM};color:{INK};position:relative;overflow:hidden}} *{{box-sizing:border-box}}"
+CREDIT = 'Made with Lesson Video by Azzam Aloudah (azzamaloudah.com)'
 def chrome(part, t0, total, src='', key=False):
     pills = ''.join(f'<span style="padding:6px 16px;border-radius:16px;background:{ORANGE if p == part else "#2f4f86"};margin-left:10px;font-size:22px">{p}</span>' for p in PARTS)
     cur = SECS[int(part) - 1] if part and part.isdigit() else {'Ideas': 'Hardest ideas', 'Recall': 'Fill the blank', 'Quiz': 'Quiz and map rebuild'}.get(part, 'Introduction')
@@ -338,6 +340,7 @@ def chrome(part, t0, total, src='', key=False):
             f'<b>{html.escape(M["course"])} · Module {M["module"]}</b><span style="margin-left:24px;opacity:.85">{html.escape(cur)}</span><span style="margin-left:auto">{pills}</span></div>'
             f'<div style="position:absolute;top:70px;left:0;height:10px;width:{100*t0/max(total,1):.2f}%;background:{ORANGE}"></div>'
             + (f'<div style="position:absolute;bottom:22px;left:50px;font-size:20px;color:#888">{html.escape(ARG.signature)}</div>' if ARG.signature and key else '')
+            + (f'<div style="position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:20px;color:#888">{CREDIT}</div>' if key == 'end' and not ARG.no_credit else '')
             + (f'<div style="position:absolute;bottom:22px;right:50px;font-size:22px;color:#888">Source: {html.escape(src)}</div>' if src else ''))
 def page(b, t0, total): return f'<html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{chrome(b["part"], t0, total, b["src"], b.get("key"))}{b["body"]}</body></html>'
 

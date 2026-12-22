@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Check the skills and build the website zips. No packages needed.
 
-  python3 scripts/release.py              check everything, build dist/<skill>.zip
+  python3 scripts/release.py              check everything, build downloads/<skill>.zip
   python3 scripts/release.py --set 2.1.0  write a new version number everywhere, then add its notes to CHANGELOG.md
 
-All skills share one version number. A push to main with a new number publishes the zips by itself.
+All skills share one version number. Commit the zips with the change: the website
+opens downloads/ on main, so a push to main updates its downloads.
 """
-import json, re, subprocess, sys, zipfile
+import io, json, re, subprocess, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,15 +37,20 @@ if len(versions) != 1: errors.append(f'versions differ: {sorted(versions)}')
 version = versions.pop()
 notes = re.search(rf'^## {re.escape(version)}\b.*?\n(.*?)(?=^## |\Z)', (ROOT / 'CHANGELOG.md').read_text('utf-8'), re.S | re.M)
 if not notes: errors.append(f'CHANGELOG.md has no "## {version}" part')
-git = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True).returncode
-if git('rev-parse', '-q', '--verify', f'refs/tags/v{version}') == 0 and git('diff', '--quiet', f'v{version}', '--', 'plugins') != 0:
-    errors.append(f'the skills changed but the version is still {version}: run --set with a higher number')
+
+def files(n): return {f'{n}/{f.relative_to(skill(n)).as_posix()}': f.read_bytes() for f in sorted(skill(n).rglob('*')) if f.is_file() and '__pycache__' not in f.parts}
+for n in names:   # people who already have this version only get a change when the number goes up
+    old = subprocess.run(['git', 'show', f'HEAD:downloads/{n}.zip'], cwd=ROOT, capture_output=True).stdout
+    if not old: continue
+    z = zipfile.ZipFile(io.BytesIO(old)); had = {i: z.read(i) for i in z.namelist()}
+    if LINE.findall(had[f'{n}/SKILL.md'].decode('utf-8')) == [version] and had != files(n):
+        errors.append(f'{n} changed but the version is still {version}: run --set with a higher number')
 if errors: sys.exit('NOT READY\n- ' + '\n- '.join(errors))
 
-dist = ROOT / 'dist'; dist.mkdir(exist_ok=True)
+out = ROOT / 'downloads'; out.mkdir(exist_ok=True)
 for n in names:
-    with zipfile.ZipFile(dist / f'{n}.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(skill(n).rglob('*')):
-            if f.is_file() and '__pycache__' not in f.parts: z.write(f, Path(n) / f.relative_to(skill(n)))
-(dist / 'VERSION').write_text(version); (dist / 'NOTES.md').write_text(notes.group(1).strip() + '\n', 'utf-8')
-print(f'OK {version}: ' + ', '.join(f'dist/{n}.zip' for n in names))
+    with zipfile.ZipFile(out / f'{n}.zip', 'w') as z:
+        for name, data in files(n).items():
+            info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o644 << 16
+            z.writestr(info, data)
+print(f'OK {version}: ' + ', '.join(f'downloads/{n}.zip' for n in names))

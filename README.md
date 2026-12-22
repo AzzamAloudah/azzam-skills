@@ -28,8 +28,8 @@
 
 ## شغلك باسمك
 
-الملفات اللي تطلعها المهارات ما فيها اسمي ولا توقيعي، الشغل شغلك
-اسمي موجود داخل ملفات المهارة فقط لأني بنيتها
+الشغل شغلك وما ينكتب عليه إنه من إعدادي
+فيه سطر صغير في آخر الملف أو آخر شاشة في الفيديو يذكر المهارة ومن بناها، وتقدر تطلب من كلود يحذفه
 
 </div>
 
@@ -69,15 +69,16 @@ A zip does not update by itself, but from version 2.0.0 the skill tells you when
 
 ## Your work stays yours
 
-Files made with these skills carry no name or signature of mine
-My name is only inside the skill files, because I built them
+What you make is yours and is never marked as prepared by me
+One small line at the end of the PDF or on the closing screen of the video names the skill and who built it, and you can ask Claude to leave it out
 
 ## Publish an update
 
 1. Edit the skill in `plugins/`
 2. Run `python3 scripts/release.py --set 2.1.0` with the next number
 3. Add what is new to `CHANGELOG.md`
-4. Push to `main`, the new zips are published by themselves
+4. Run `python3 scripts/release.py`, it checks everything and rebuilds `downloads/`
+5. Commit and push to `main`, the website downloads update with it
 
 ## Licence
 

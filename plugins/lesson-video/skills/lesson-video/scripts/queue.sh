@@ -13,6 +13,7 @@ mkdir -p "$WORK/out" && cd "$WORK" || exit 1
 FIX=${FIXES:-$WORK/fixes.json}; FLAGS=(--course-spoken "$SPOKEN"); [ -f "$FIX" ] && FLAGS+=(--fix "$FIX") || echo "no fixes.json at $FIX: built-in fixes only" >> out/queue.log
 AFLAGS=("${FLAGS[@]}"); [ -n "$SIG" ] && FLAGS+=(--signature "$SIG")   # the audio is never signed
 VFLAGS=("${FLAGS[@]}")
+[ -n "$NOCREDIT" ] && VFLAGS+=(--no-credit)
 [ -n "$NOANALOGY" ] && { VFLAGS+=(--no-analogy); AFLAGS+=(--no-analogy); }
 for m in "$@"; do
   D="$OUTDIR/Module $m"; mkdir -p "$D" out/m$m

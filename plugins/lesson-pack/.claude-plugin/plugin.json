@@ -1,6 +1,6 @@
 {
   "name": "lesson-pack",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Turns lesson slides or a textbook chapter into a short cited PDF and an audio summary",
   "author": { "name": "Azzam Aloudah", "url": "https://azzamaloudah.com" },
   "homepage": "https://azzamaloudah.com/skills/",
