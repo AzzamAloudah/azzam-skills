@@ -7,6 +7,7 @@
 | المهارة | وش تسوي |
 |---|---|
 | **Lesson Pack** | تحوّل سلايدات الدرس أو فصل الكتاب إلى ملف PDF قصير وموثّق ومعه ملخص صوتي |
+| **Lesson PDF** | نسخة Lesson Pack بدون الصوت، ملف PDF فقط |
 | **Lesson Video** | تحوّل ملخص الدرس إلى فيديو مراجعة بصوت فيه أسئلة بمؤقت واختبار |
 
 ## الإضافة مع التحديثات
@@ -42,6 +43,7 @@ Free study skills for Claude by [Azzam Aloudah](https://azzamaloudah.com)
 | Skill | What it does |
 |---|---|
 | **Lesson Pack** | Turns lesson slides or a textbook chapter into a short cited PDF and an audio summary |
+| **Lesson PDF** | Lesson Pack without the audio, only the PDF |
 | **Lesson Video** | Turns a lesson pack into a narrated review video with timed questions and a quiz |
 
 ## Add with updates

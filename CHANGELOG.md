@@ -3,10 +3,12 @@
 ## 2.1.0 (2026-12-22)
 
 - سطر صغير في آخر الملف وآخر شاشة في الفيديو يذكر المهارة ومن بناها، وتقدر تطلب حذفه
+- **Lesson PDF:** نسخة جديدة من Lesson Pack بدون الصوت
 
 English
 
 - One small line at the end of the PDF and on the video's closing screen names the skill and who built it, and you can ask to leave it out
+- **Lesson PDF:** a new version of Lesson Pack without the audio
 
 ## 2.0.0 (2026-12-22)
 

@@ -1,0 +1,14 @@
+{
+  "name": "azzam-lesson-pdf",
+  "displayName": "Lesson PDF by Azzam",
+  "version": "2.1.0",
+  "description": "Turns a lesson's slides or textbook chapter into a short study PDF with a source beside every fact, plus flashcards and a quiz",
+  "author": {
+    "name": "Azzam Aloudah",
+    "email": "azzam.aloudah@gmail.com",
+    "url": "https://azzamaloudah.com"
+  },
+  "homepage": "https://azzamaloudah.com/skills/",
+  "repository": "https://github.com/AzzamAloudah/azzam-skills",
+  "license": "Apache-2.0"
+}
