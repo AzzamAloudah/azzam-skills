@@ -30,7 +30,7 @@ for n in names:
     text = (skill(n) / 'SKILL.md').read_text('utf-8')
     if LINE.findall(text) != [v]: errors.append(f'{n}: SKILL.md must say **Version {v}** once')
     for f in ('LICENSE', 'NOTICE'):
-        if not (skill(n) / f).exists(): errors.append(f'{n}: {f} is missing')
+        if not list(skill(n).glob(f + '*')): errors.append(f'{n}: {f} is missing')
     for f in set(re.findall(r'(?:scripts|templates)/[\w]+\.\w+', text)):
         if not (skill(n) / f).exists(): errors.append(f'{n}: SKILL.md mentions {f}, which does not exist')
 if len(versions) != 1: errors.append(f'versions differ: {sorted(versions)}')

@@ -5,7 +5,7 @@ description: "Turns a lesson's slides and/or textbook chapter into a short study
 
 # Lesson PDF
 
-> Made by Azzam Aloudah (azzamaloudah.com). Built on the ideas of **Study Desk** by Naji Kayal (github.com/najikay/claude-study-desk, Apache-2.0). Not affiliated with or endorsed by Anthropic or by Study Desk's author. See NOTICE.
+> Made by Azzam Aloudah (azzamaloudah.com). Built on the ideas of **Study Desk** by Naji Kayal (github.com/najikay/claude-study-desk, Apache-2.0). Not affiliated with or endorsed by Anthropic or by Study Desk's author. See NOTICE.md.
 >
 > **Version 2.1.0**
 
@@ -75,7 +75,7 @@ Use right after one class or lecture, when the user wants to master that lesson 
 ## 5. Credit line, file name
 - The work belongs to the person who made it. Never write "Prepared by" or "Author" with anyone's name on it, and leave the PDF Author field empty.
 - The only credit is for the tool: one small line, centred, 7.5 pt light grey, once, straight after the last answer in section F: "Made with Lesson PDF by Azzam Aloudah (azzamaloudah.com)". Word for word and nowhere else in the PDF. In a merged midterm or course PDF it appears once, at the very end, not after each module.
-- If the user asks to leave the credit out, leave it out (`--no-credit` in `story_exam_pdf.py`). In the final message, say in one short line that it is there and can be removed.
+- If the user asks to leave the credit out, leave it out. In the final message, say in one short line that it is there and can be removed.
 - File name: `<COURSE>_Module<N>&MainSourceCh<M>Summary.pdf` (e.g. `CS101_Module6&MainSourceCh27Summary.pdf`); for slides only, `<COURSE>_Module<N>&MainSourceSlidesSummary.pdf`.
 
 ## 6. Build the PDF
@@ -100,7 +100,7 @@ Use right after one class or lecture, when the user wants to master that lesson 
 4. Page check: render every page at low resolution (`pdftoppm -r 40 -gray`) and, in Python, find where the content ends on each page (the lowest dark pixel above the footer). Every page except the last must be at least about 75% full, and no page may be blank. A shorter page is a fail: find the cause (a forced break that should not be there, or an oversized keep-together block) and rebuild. Report the page count and the fullness of the worst page in the chat.
 5. Header check: on page 1, the header (title to the top of section A's heading) must take no more than about 3 cm.
 6. Density check: no page may be a wall of text. If a page is one unbroken block of bullets with no table, box or white space, split it or move detail into B or C.
-7. Count check (for a course of several lessons): run `python3 scripts/check_counts.py content_m*.py`. It prints A bullets, B1, B2, C, cards, cloze and quiz per module and flags a module with quiz other than 6, cards outside 10-15, cloze outside 5-8, C outside 3-6, or cards or quiz below the other modules (one module coming out a single card short is a typical parsing slip). Confirm each flag against the pack, then fix it.
+7. Count check (for a course of several lessons): in Python, load every `content.py` and print a table of the number of A bullets, B1, B2, C, cards, cloze and quiz per module. Flag a module with quiz other than 6, cards outside 10-15, cloze outside 5-8, C outside 3-6, or cards or quiz below the other modules (one module coming out a single card short is a typical slip). Confirm each flag against the pack, then fix it.
 8. Look at the rendered pages (page 1 top and one footer), then send the PDF with SendUserFile.
 
 ## 8. Finish
@@ -114,7 +114,7 @@ For a midterm pack or a full course summary, section 9a's cover and contents tab
 ### 9a. Course pack: cover, contents table and page numbers (default for midterm and full course)
 - Merge the lesson packs in course order (or take the user's existing summary PDF). The contents table is the most useful page of a long PDF, so it is always included for a midterm pack or full course; for a single module it is left out unless asked.
 - Print-friendly reflow (only when ticked) makes the merged PDF printable. Print-friendly does NOT mean greyscale: keep the colours (navy, orange, beige) and keep the layout and colours of the existing packs.
-- Add a cover with a contents table (module titles and their page numbers), "p. N of M" on every page, and a footer with the course and module title. Put stamps in the margins, never over content: `python3 scripts/make_cover_toc.py IN.pdf OUT.pdf --course CS101 --title "<course title>" --subtitle "Modules 1-13 study summary"` (auto-detects "COURSE · Module N: title" headings, titles that wrap onto two lines included, or pass `--entries entries.json` for exact titles). It adds "p. N of M" for the whole PDF at the top right and the module's own page "k/N" at the bottom right, keeps each pack's own footer, and warns when the input already has text in those margins (an already-stamped PDF). No signature: never pass `--signature` with this skill.
+- Add a cover with a contents table: the course code and title, a subtitle such as "Modules 1-13 study summary", and one row per module with its full title and start page. Find each start page by reading the merged PDF for the "COURSE · Module N: title" headings (titles that wrap onto two lines included), and count the cover in the numbers. Then stamp "p. N of M" for the whole PDF at the top right and the module's own page "k/N" at the bottom right, with pypdf and reportlab. Stamps go in the page margins only: before stamping, check that no text is already there, and keep each pack's own footer.
 - Keep the 75% rule: no page may be near-empty. Fix short pages by reflowing content onto the previous page (re-cut the page images or rebuild from the content data), never by overlaying text on top of existing pages. Re-run the page check of section 7 on the final PDF and report the page count and the worst page.
 - Footers must sit clear of the bottom edge of the printable area; check page 1 and a middle page at full size.
 
@@ -126,7 +126,7 @@ For a midterm pack or a full course summary, section 9a's cover and contents tab
 ### 9c. One-story guide + solved exam (question-based)
 Ask first (AskUserQuestion, one round): which parts the story should chain (all modules, or a range), whether they want the solved exam, how many questions, and whether analogies stay off (default off for technical courses).
 - The story: all lessons as one chain of chapters. Each chapter has a one-line hook (the problem it solves), the key points with their numbers, and a "Next" bridge saying why it leads to the following chapter. Facts come only from the packs; cite as "Part N".
-- The solved exam: questions of the types the user names (or the pack's quiz, card and self-check types), with full worked answers. Every number is checked in Python: give each question `check=(expression, stated_value)` and the build stops on a mismatch. Marks are summed and printed.
+- The solved exam: questions of the types the user names (or the pack's quiz, card and self-check types), with full worked answers and marks. Check every number by computing it in Python (integers exactly, decimals to the places they are written with), and fix any answer that does not match before building. Print the total marks.
 - A one-page formula sheet at the end.
-- Build: copy `templates/story_template.py` to the course folder, fill in STORY, EXAM and FORMULAS, then `python3 scripts/story_exam_pdf.py story_content.py OUT.pdf` (add `--exam-only` for a second solved exam without the story; make a second exam with different questions, not a reshuffle). Colour A4, with the small credit line at the end and no signature. The build stops if a checked number does not match (integers exactly, decimals to the places they are written with).
+- Build it like the packs: one HTML file rendered to a colour A4 PDF, in the order story, solved exam, formula sheet, with the source of each answer under it and the small credit line at the very end. For a second solved exam, write different questions, not a reshuffle, and leave the story out.
 - State plainly in the final message that nothing was predicted about the real exam and that the solved questions are practice, not leaked questions.

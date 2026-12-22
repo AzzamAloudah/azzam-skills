@@ -41,7 +41,7 @@ Attach your own slides, or the sample in `examples/sample-lesson.md`.
 
 ## How it works
 
-Claude reads your files, asks about anything unclear, writes the content, and builds the PDF in your workspace with Python and Chromium. It then checks that every point in your material is covered. The three scripts in `scripts/` count the items, add the cover and contents table, and build the practice exam PDF.
+Claude reads your files, asks about anything unclear, writes the content, and builds the PDF in your workspace with Python and Chromium. It then checks that every point in your material is covered. The plugin holds only written instructions, with no scripts: Claude writes the code it needs in your workspace.
 
 ## Privacy
 
@@ -63,4 +63,4 @@ azzam.aloudah@gmail.com, or open an issue at https://github.com/AzzamAloudah/azz
 
 ## Licence
 
-Apache-2.0. Built on the ideas of Study Desk by Naji Kayal, see `NOTICE`. Not made or endorsed by Anthropic.
+Apache-2.0. Built on the ideas of Study Desk by Naji Kayal, see `NOTICE.md`. Not made or endorsed by Anthropic.
