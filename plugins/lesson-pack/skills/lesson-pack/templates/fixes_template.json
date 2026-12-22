@@ -1,0 +1,17 @@
+{
+ "KB": "kilobytes",
+ "MB": "megabytes",
+ "GB": "gigabytes",
+ "TB": "terabytes",
+ "MHz": "megahertz",
+ "GHz": "gigahertz",
+ "Hz": "hertz",
+ "ns": "nanoseconds",
+ "ms": "milliseconds",
+ "GBps": "gigabytes per second",
+ "avg": "average",
+ "PC": "P C",
+ "PCs": "P C's",
+ ".EXE": " dot E X E",
+ ".COM": " dot C O M"
+}

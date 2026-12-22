@@ -1,0 +1,86 @@
+<div dir="rtl">
+
+# مهارات عزام
+
+مهارات مجانية لـ Claude للمذاكرة، من [عزام العودة](https://azzamaloudah.com)
+
+| المهارة | وش تسوي |
+|---|---|
+| **Lesson Pack** | تحوّل سلايدات الدرس أو فصل الكتاب إلى ملف PDF قصير وموثّق ومعه ملخص صوتي |
+| **Lesson Video** | تحوّل ملخص الدرس إلى فيديو مراجعة بصوت فيه أسئلة بمؤقت واختبار |
+
+## الإضافة مع التحديثات
+
+**كلود على الويب أو الكمبيوتر**
+
+1. افتح Plugins ثم Add ثم Add marketplace
+2. اكتب `AzzamAloudah/azzam-skills`
+3. أضف المهارة وفعّل Sync automatically
+
+**Claude Code**
+
+الأوامر في القسم الإنجليزي تحت، وبعدها فعّل التحديث التلقائي من `/plugin` ثم Marketplaces
+
+## الإضافة بملف مضغوط
+
+حمّل الملف من [صفحة المهارات](https://azzamaloudah.com/skills/) وارفعه في كلود
+الملف المضغوط ما يتحدّث تلقائيًا، لكن من الإصدار 2.0.0 المهارة تخبرك إذا نزل إصدار أحدث
+
+## شغلك باسمك
+
+الملفات اللي تطلعها المهارات ما فيها اسمي ولا توقيعي، الشغل شغلك
+اسمي موجود داخل ملفات المهارة فقط لأني بنيتها
+
+</div>
+
+---
+
+# Azzam Skills
+
+Free study skills for Claude by [Azzam Aloudah](https://azzamaloudah.com)
+
+| Skill | What it does |
+|---|---|
+| **Lesson Pack** | Turns lesson slides or a textbook chapter into a short cited PDF and an audio summary |
+| **Lesson Video** | Turns a lesson pack into a narrated review video with timed questions and a quiz |
+
+## Add with updates
+
+**Claude on the web or desktop**
+
+1. Open Plugins, then Add, then Add marketplace
+2. Enter `AzzamAloudah/azzam-skills`
+3. Add the skill and turn on Sync automatically
+
+**Claude Code**
+
+```text
+/plugin marketplace add AzzamAloudah/azzam-skills
+/plugin install lesson-pack@azzam-skills
+/plugin install lesson-video@azzam-skills
+```
+
+Then turn on auto-update in `/plugin`, under Marketplaces
+
+## Add with a zip
+
+Download it from the [skills page](https://azzamaloudah.com/skills/) and upload it in Claude
+A zip does not update by itself, but from version 2.0.0 the skill tells you when a newer one is out
+
+## Your work stays yours
+
+Files made with these skills carry no name or signature of mine
+My name is only inside the skill files, because I built them
+
+## Publish an update
+
+1. Edit the skill in `plugins/`
+2. Run `python3 scripts/release.py --set 2.1.0` with the next number
+3. Add what is new to `CHANGELOG.md`
+4. Push to `main`, the new zips are published by themselves
+
+## Licence
+
+Apache-2.0
+Built on [Study Desk](https://github.com/najikay/claude-study-desk) by Naji Kayal, see the `NOTICE` file in each skill
+Not made or endorsed by Anthropic

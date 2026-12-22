@@ -1,0 +1,25 @@
+# Every push is checked. A push to main with a new version number also publishes the zips,
+# and the website's download links always open the newest release.
+name: Release
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/release.py
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(cat dist/VERSION)"
+          if gh release view "$v" >/dev/null 2>&1; then echo "$v is already published"; exit 0; fi
+          gh release create "$v" dist/*.zip --title "$v" --notes-file dist/NOTES.md --target "$GITHUB_SHA" --latest

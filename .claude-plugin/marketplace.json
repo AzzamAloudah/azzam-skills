@@ -1,0 +1,9 @@
+{
+  "name": "azzam-skills",
+  "description": "Free study skills for Claude by Azzam Aloudah",
+  "owner": { "name": "Azzam Aloudah", "url": "https://azzamaloudah.com" },
+  "plugins": [
+    { "name": "lesson-pack", "source": "./plugins/lesson-pack", "description": "Turns lesson slides or a textbook chapter into a short cited PDF and an audio summary" },
+    { "name": "lesson-video", "source": "./plugins/lesson-video", "description": "Turns a lesson pack or summary PDF into a narrated review video with timed recall" }
+  ]
+}
