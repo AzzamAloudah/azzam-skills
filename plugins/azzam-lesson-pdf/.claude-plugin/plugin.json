@@ -10,5 +10,20 @@
   },
   "homepage": "https://azzamaloudah.com/skills/",
   "repository": "https://github.com/AzzamAloudah/azzam-skills",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "keywords": [
+    "study",
+    "lesson",
+    "lecture",
+    "slides",
+    "textbook",
+    "summary",
+    "pdf",
+    "flashcards",
+    "quiz",
+    "exam"
+  ],
+  "documentationUrl": "https://github.com/AzzamAloudah/azzam-skills/blob/main/plugins/azzam-lesson-pdf/README.md",
+  "supportUrl": "https://github.com/AzzamAloudah/azzam-skills/issues",
+  "privacyPolicyUrl": "https://github.com/AzzamAloudah/azzam-skills/blob/main/plugins/azzam-lesson-pdf/README.md#privacy"
 }
