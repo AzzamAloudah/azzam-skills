@@ -2,9 +2,10 @@
 """Check the skills and build the website zips. No packages needed.
 
   python3 scripts/release.py              check everything, build downloads/<skill>.zip
-  python3 scripts/release.py --set 2.1.0  write a new version number everywhere, then add its notes to CHANGELOG.md
+  python3 scripts/release.py --set 2.2.0 lesson-pack   write a new version number for one skill (or for all, with no name),
+                                          then add its notes to CHANGELOG.md
 
-All skills share one version number. Commit the zips with the change: the website
+Commit the zips with the change: the website
 opens downloads/ on main, so a push to main updates its downloads.
 """
 import io, json, re, subprocess, sys, zipfile
@@ -17,9 +18,10 @@ manifest = lambda n: ROOT / 'plugins' / n / '.claude-plugin/plugin.json'
 skill = lambda n: ROOT / 'plugins' / n / 'skills' / n
 
 if sys.argv[1:2] == ['--set']:
-    if len(sys.argv) != 3 or not re.fullmatch(r'\d+\.\d+\.\d+', sys.argv[2]): sys.exit('usage: --set 2.1.0')
+    only = sys.argv[3:] or names
+    if len(sys.argv) < 3 or not re.fullmatch(r'\d+\.\d+\.\d+', sys.argv[2]) or set(only) - set(names): sys.exit('usage: --set 2.2.0 [skill name]')
     v = sys.argv[2]
-    for n in names:
+    for n in only:
         m = manifest(n); m.write_text(re.sub(r'("version":\s*")[^"]+', rf'\g<1>{v}', m.read_text('utf-8')), 'utf-8')
         s = skill(n) / 'SKILL.md'; s.write_text(LINE.sub(f'**Version {v}**', s.read_text('utf-8')), 'utf-8')
     print(f'version set to {v}. Now add "## {v}" with what is new to CHANGELOG.md'); sys.exit()
@@ -33,18 +35,16 @@ for n in names:
         if not list(skill(n).glob(f + '*')): errors.append(f'{n}: {f} is missing')
     for f in set(re.findall(r'(?:scripts|templates)/[\w]+\.\w+', text)):
         if not (skill(n) / f).exists(): errors.append(f'{n}: SKILL.md mentions {f}, which does not exist')
-if len(versions) != 1: errors.append(f'versions differ: {sorted(versions)}')
-version = versions.pop()
-notes = re.search(rf'^## {re.escape(version)}\b.*?\n(.*?)(?=^## |\Z)', (ROOT / 'CHANGELOG.md').read_text('utf-8'), re.S | re.M)
-if not notes: errors.append(f'CHANGELOG.md has no "## {version}" part')
+for v in sorted(versions):
+    if not re.search(rf'^## {re.escape(v)}\b', (ROOT / 'CHANGELOG.md').read_text('utf-8'), re.M): errors.append(f'CHANGELOG.md has no "## {v}" part')
 
 def files(n): return {f'{n}/{f.relative_to(skill(n)).as_posix()}': f.read_bytes() for f in sorted(skill(n).rglob('*')) if f.is_file() and '__pycache__' not in f.parts}
 for n in names:   # people who already have this version only get a change when the number goes up
     old = subprocess.run(['git', 'show', f'HEAD:downloads/{n}.zip'], cwd=ROOT, capture_output=True).stdout
     if not old: continue
     z = zipfile.ZipFile(io.BytesIO(old)); had = {i: z.read(i) for i in z.namelist()}
-    if LINE.findall(had[f'{n}/SKILL.md'].decode('utf-8')) == [version] and had != files(n):
-        errors.append(f'{n} changed but the version is still {version}: run --set with a higher number')
+    if LINE.findall(had[f'{n}/SKILL.md'].decode('utf-8')) == [json.loads(manifest(n).read_text('utf-8'))['version']] and had != files(n):
+        errors.append(f'{n} changed but its version did not go up: run --set with a higher number')
 if errors: sys.exit('NOT READY\n- ' + '\n- '.join(errors))
 
 out = ROOT / 'downloads'; out.mkdir(exist_ok=True)
@@ -53,4 +53,4 @@ for n in names:
         for name, data in files(n).items():
             info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o644 << 16
             z.writestr(info, data)
-print(f'OK {version}: ' + ', '.join(f'downloads/{n}.zip' for n in names))
+print('OK ' + ', '.join(f"{n} {json.loads(manifest(n).read_text('utf-8'))['version']}" for n in names))

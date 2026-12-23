@@ -1,7 +1,7 @@
 {
   "name": "azzam-lesson-pdf",
   "displayName": "Lesson PDF by Azzam",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Turns a lesson's slides or textbook chapter into a short study PDF with a source beside every fact, plus flashcards and a quiz",
   "author": {
     "name": "Azzam Aloudah",

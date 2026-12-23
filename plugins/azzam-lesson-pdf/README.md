@@ -33,19 +33,13 @@ Attach your own slides, or the sample in `examples/sample-lesson.md`.
 2. "Turn chapter 4 of this book into a study PDF for module 6, and skip the analogies"
 3. "Make one midterm pack from modules 1 to 5, with a contents table"
 
-## Install in Claude Code
-
-```text
-/plugin install azzam-lesson-pdf --marketplace AzzamAloudah/azzam-skills
-```
-
 ## How it works
 
-Claude reads your files, asks about anything unclear, writes the content, and builds the PDF in your workspace with Python and Chromium. It then checks that every point in your material is covered. The plugin holds only written instructions, with no scripts: Claude writes the code it needs in your workspace.
+Claude reads your files, asks about anything unclear, writes the content, and builds the PDF in your workspace with the tools already there. It then checks that every point in your material is covered. The plugin holds only written instructions, with no scripts: Claude writes the code it needs in your workspace.
 
 ## Privacy
 
-The plugin collects nothing and has no server. Your files stay in your Claude workspace. The only thing it may fetch is a missing Python package from PyPI (playwright, pypdf, reportlab, pymupdf or python-pptx).
+The plugin collects nothing and has no server. Your files stay in your Claude workspace. It downloads nothing and uses the tools already there.
 
 ## The credit line
 

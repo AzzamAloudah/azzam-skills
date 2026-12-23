@@ -77,7 +77,7 @@ One small line at the end of the PDF or on the closing screen of the video names
 ## Publish an update
 
 1. Edit the skill in `plugins/`
-2. Run `python3 scripts/release.py --set 2.1.0` with the next number
+2. Run `python3 scripts/release.py --set 2.2.0 lesson-pack` with the next number and the skill name
 3. Add what is new to `CHANGELOG.md`
 4. Run `python3 scripts/release.py`, it checks everything and rebuilds `downloads/`
 5. Commit and push to `main`, the website downloads update with it
