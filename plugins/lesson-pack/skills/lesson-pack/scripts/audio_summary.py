@@ -9,10 +9,11 @@ content.py defines (the same data the PDF is built from):
   A      = [(heading, [(label, text, src, covers), ...]), ...]          section A bullets
   KEYDEFS= [(term, one_line_definition), ...]                          the boxed key definitions (optional)
   B1, B2 = [(term, definition_in_material, plain_words, src), ...]      section B tables (B2 optional)
-  C      = [dict(title, says, plain, extra, q, a, src), ...]           hardest ideas
+  C      = [dict(title, says, plain, extra, q, a, src), ...]           hardest ideas (steps=[...] optional: a worked example)
   CARDS  = [(question, answer, src), ...]                              flashcards
   CLOZE  = [(sentence with [hidden words], src), ...]
   QUIZ   = [(kind, question, answer, src), ...]
+  EXTRA  = [(label, text, src), ...], EXTRA_CARDS = [(question, answer, src), ...]   optional: details added after a coverage audit
   NO_ANALOGY = True        optional: drop the analogy lines (same as --no-analogy)
   SPELL_BINARY = True      optional: say binary strings and 0x/0b numbers digit by digit
   SAY    = {original_words: spoken_words}  optional: replaces those words wherever they appear, for a line that still points at a source
@@ -37,6 +38,8 @@ ap.add_argument('--prewarm', action='store_true', help='second worker: voice the
 A_ = ap.parse_args()
 
 spec = importlib.util.spec_from_file_location('content', A_.content); C = importlib.util.module_from_spec(spec); spec.loader.exec_module(C)
+if getattr(C, 'EXTRA', None):                          # book details added after the coverage audit: the last part of the lesson
+    C.A = list(C.A) + [('Extra details', list(C.EXTRA))]; C.CARDS = list(C.CARDS) + list(getattr(C, 'EXTRA_CARDS', []) or [])
 g = lambda k: getattr(C, k, []) or []
 M, SAY = C.META, getattr(C, 'SAY', {}) or {}
 import speech as _speech; _speech.SPELL_BITS = bool(getattr(C, 'SPELL_BINARY', False))
@@ -86,6 +89,7 @@ if g('C'):
     for i, x in enumerate(g('C')):
         say(f"Idea {n(i)}: {x['title']}.", 0.6)
         say(x['says'], 0.6)
+        for j, st in enumerate(x.get('steps') or []): say(f"Step {n(j)}. {st}", 0.5)
         say(f"Put simply, {x['plain'][0].lower() + x['plain'][1:]}", 0.6)
         if x.get('extra') and not NO_ANALOGY: say(f"Picture it like this. {x['extra']}", 0.8)
         say(f"Quick check. {x['q']}", 5.0)

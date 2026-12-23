@@ -35,8 +35,12 @@ ap.add_argument('--prewarm', action='store_true', help='second worker: voice the
 ARG = ap.parse_args()
 
 spec = importlib.util.spec_from_file_location('content', ARG.content); C = importlib.util.module_from_spec(spec); spec.loader.exec_module(C)
+if getattr(C, 'EXTRA', None):                          # book details added after the coverage audit: the last part of the lesson
+    C.A = list(C.A) + [('Extra details', [(b[0], b[1], b[2], []) for b in C.EXTRA])]; C.CARDS = list(C.CARDS) + list(getattr(C, 'EXTRA_CARDS', []) or [])
 for k in ('A', 'C', 'CARDS', 'CLOZE', 'QUIZ'):
     if not hasattr(C, k): setattr(C, k, [])
+for x in C.C:                                          # a worked example is part of what the material says
+    if x.get('steps'): x['says'] = x['says'].rstrip(' .') + '. ' + ' '.join(f'Step {j}: {t.rstrip(" .")}.' for j, t in enumerate(x['steps'], 1))
 M = C.META; EXTRA = getattr(C, 'VIDEO_EXTRA', {}) or {}; ICONS = getattr(C, 'ICONS', {}) or {}; SAY = getattr(C, 'SAY', {}) or {}
 FIX = json.load(open(ARG.fix)) if ARG.fix else {}
 import speech as _speech; _speech.SPELL_BITS = bool(getattr(C, 'SPELL_BINARY', False))

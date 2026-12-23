@@ -95,7 +95,8 @@ for pn in range(first, last):
             if l['y'] <= h['y'] + 2: continue
             if l['y'] > 782: continue
             if l['bold'] and l['size'] >= BODY * 1.05 and l['x'] < colx[0] - 1: break
-            if re.match(r'^(Fill in the blanks|[A-F]\. |B[12]\. |Question cards|Self-check|Quiz answers)', l['text']) and l['x'] < colx[0] - 1: break
+            if re.match(r'^(Fill in the blanks|Fill the gap|[A-F]\. |B[12]\. |Question cards|Question and answer cards|Self-check|Quiz answers|Quiz key|Extra book details)', l['text']) and l['x'] < colx[0] - 1: break
+            if re.search(r'· p\. \d+ of \d+$', l['text']): continue
             if l['text'].startswith((COURSE + ' -', COURSE + ' Full', 'Prepared by', 'Made with Lesson Pack')): continue
             body.append(l)
         if not body: continue
@@ -117,7 +118,7 @@ for pn in range(first, last):
             sp = [s for s in l['spans'] if s['text'].strip() or s['text'] == ' ']
             if not sp: continue
             txt = ''.join(s['text'] for s in sp)
-            if txt.startswith(('Prepared by', 'Made with Lesson Pack')) or txt.startswith(COURSE + ' Full Course Summary') or re.match(re.escape(COURSE) + r' - Module \d+.* - page \d+', txt): continue
+            if txt.startswith(('Prepared by', 'Made with Lesson Pack')) or re.search(r'· p\. \d+ of \d+$', txt.strip()) or re.match(re.escape(COURSE) + r' - Module \d+.* - page \d+', txt): continue
             first_sp = next(s for s in sp if s['text'].strip())
             items.append(('line', pn, l['bbox'][1], l['bbox'][0], first_sp['size'], bool(first_sp['flags'] & 16), span_text(sp), txt))
 items.sort(key=lambda it: (it[1], it[2]))
@@ -138,6 +139,7 @@ def cite_split(t):
 META = dict(course=COURSE, module=mod, title='')
 A, KEYDEFS, B1, B2, C, CARDS, CLOZE_RAW, QUIZ_RAW = [], [], [], [], [], [], [], []
 F_quiz, F_self, F_cloze = [], [], []
+EXTRA, EXTRA_CARDS = [], []                # book details a coverage audit added after section F
 sec = None; sub = None; cur = None; title_parts = []
 def title_done(_): return False; fsub = None; bsub = None
 keydef_lines = []
@@ -146,13 +148,16 @@ def flush():
     global cur
     if cur is None: return
     kind = cur[0]
-    if kind == 'A':
+    if kind in ('A', 'X'):
         txt = join(cur[2]); body, cite = cite_split(txt)
         m = re.match(r'\*\*([^*]+?):\s*\*\*\s*(.*)$', body) or re.match(r'\*\*([^*]+?)\*\*\s*:\s*(.*)$', body)
+        two = re.match(r'\*\*([^*:]+?):\s+([^*]+)\*\*(.*)$', body)      # the text itself starts with a bold term
         if m: label, text = m.group(1).strip(), m.group(2).strip()
+        elif two: label, text = two.group(1), f'**{two.group(2).strip()}**' + (' ' if two.group(2).endswith(' ') else '') + two.group(3)
         else: label, text = body.split(':', 1) if ':' in body else ('', body)
         label = label.replace('**', '').strip()
-        A[-1][1].append((label, text, cite, [f"m{mod}a{len(A)}.{len(A[-1][1]) + 1}"]))
+        if kind == 'X': EXTRA.append((label, text, cite))
+        else: A[-1][1].append((label, text, cite, [f"m{mod}a{len(A)}.{len(A[-1][1]) + 1}"]))
     elif kind == 'Cfield':
         pass
     elif kind in ('clz', 'quiz', 'fq', 'fs', 'fc'):
@@ -176,7 +181,8 @@ for it in items:
         kind, rows = it[3]
         for r in rows:
             r = [clean(x.replace('⟦', '').replace('⟧', '')) for x in (r + ['', '', '', ''])[:4]]
-            if kind == 'cards': CARDS.append((r[1], r[2], r[3]))
+            if sec == 'X': EXTRA_CARDS.append((r[1], r[2], r[3]))
+            elif kind == 'cards': CARDS.append((r[1], r[2], r[3]))
             else: (B2 if kind == 'B2' else B1).append((r[0].replace('**', ''), r[1], r[2], r[3]))
         continue
     _, pn, y, x, size, bold, txt, raw = it
@@ -184,6 +190,13 @@ for it in items:
     if sec is None and size >= BODY * 1.3 and bold:
         title_parts.append(re.sub(r'^' + re.escape(COURSE) + r' · Module \d+:\s*', '', rs)); continue
     if rs.startswith('Built from:'): META['built'] = rs; continue
+    if sec and rs.startswith('Extra book details') and bold: flush(); flush_c(); sec = 'X'; continue
+    if sec == 'X':
+        if size < BODY * .95 and cur is None and not rs.startswith('•') or bold and rs.startswith(('Check yourself', 'Self-check')): flush(); continue
+        t = re.sub(r'^•\s*', '', txt.strip())
+        if (cur is None or re.search(r'\]\s*⟧?\s*$', cur[2][-1].strip())) and '⟨B⟩' in t[:8]: flush(); cur = ('X', None, [t])
+        elif cur: cur[2].append(t)
+        continue
     m = re.match(r'^([A-F])\. ', rs)
     if m and size >= BODY * 1.2 and bold:
         flush(); flush_c(); sec = m.group(1); continue
@@ -219,8 +232,8 @@ for it in items:
             if cidea is not None and bold and size >= BODY * 1.05: cidea['title'] += ' ' + rs
         continue
     if sec == 'D':
-        if rs.startswith('Fill in the blanks'): flush(); sub = 'clz'; continue
-        if rs.startswith('Question cards'): sub = 'cards'; continue
+        if rs.startswith(('Fill in the blanks', 'Fill the gap')): flush(); sub = 'clz'; continue
+        if rs.startswith(('Question cards', 'Question and answer cards')): sub = 'cards'; continue
         if sub == 'clz':
             if re.match(r'^\d+\.\s', rs): flush(); cur = ('clz', None, [txt])
             elif cur: cur[2].append(txt)
@@ -230,8 +243,8 @@ for it in items:
         elif cur: cur[2].append(txt)
         continue
     if sec == 'F':
-        if rs.startswith('Quiz answers'): flush(); fsub = 'fq'; continue
-        if rs.startswith('Self-check answers'): flush(); fsub = 'fs'; continue
+        if rs.startswith(('Quiz answers', 'Quiz key')): flush(); fsub = 'fq'; continue
+        if rs.startswith(('Self-check answers', 'Self-check model answers')): flush(); fsub = 'fs'; continue
         if rs.startswith('Fill-in-the-blank answers'): flush(); fsub = 'fc'; continue
         if re.match(r'^\d+\.\s', rs): flush(); cur = (fsub, None, [txt])
         elif cur: cur[2].append(txt)
@@ -275,24 +288,24 @@ CLOZE = []
 for i, (sent, s) in enumerate(CLOZE_RAW):
     blanks = re.findall(r'\[\s*_+\s*\]', sent)
     ans = F_cloze[i][0] if i < len(F_cloze) else ''
-    parts = [ans] if len(blanks) <= 1 else [p.strip() for p in ans.split(', ', len(blanks) - 1)]
+    parts = [] if not blanks else [ans] if len(blanks) == 1 else [p.strip() for p in ans.split(', ', len(blanks) - 1)]
     if len(parts) != len(blanks): parts = (parts + ['?'] * len(blanks))[:len(blanks)]
     for p in parts: sent = re.sub(r'\[\s*_+\s*\]', '[' + p + ']', sent, count=1)
     CLOZE.append((re.sub(r'\*\*(\[[^\]]*\])\*\*', r'\1', sent), s))
 
 QUIZ = []
 for i, (q, s) in enumerate(QUIZ_RAW):
-    m = re.match(r'\((recall|understanding|application)\)\s*(.*)', q)
-    kind, qq = (m.group(1), m.group(2)) if m else ('', q)
+    m = re.match(r'\**\((recall|understanding|application)\)\**\s*(.*)', q, re.I)
+    kind, qq = (m.group(1).lower(), m.group(2)) if m else ('', q)
     a, asrc = F_quiz[i] if i < len(F_quiz) else ('', '')
     QUIZ.append((kind, qq, a, asrc))
 
 SAY = dict(sorted(SAYMAP.items(), key=lambda kv: -len(kv[0])))
 with open(out, 'w') as f:
     f.write(f'# Built from the course summary PDF, Module {mod} (pages {first + 1}-{last}).\n')
-    for name in ('META', 'A', 'KEYDEFS', 'B1', 'B2', 'C', 'CARDS', 'CLOZE', 'QUIZ', 'SAY'):
+    for name in ('META', 'A', 'KEYDEFS', 'B1', 'B2', 'C', 'CARDS', 'CLOZE', 'QUIZ', 'EXTRA', 'EXTRA_CARDS', 'SAY'):
         f.write(f'{name} = ' + pprint.pformat(globals()[name], width=140, sort_dicts=False) + '\n\n')
 print(f"Module {mod}: pages {first + 1}-{last} | A sections {len(A)}, bullets {sum(len(b) for _, b in A)} | keydefs {len(KEYDEFS)} | "
       f"B1 {len(B1)} B2 {len(B2)} | C {len(C)} (answers {len(F_self)}) | cards {len(CARDS)} | cloze {len(CLOZE)} (ans {len(F_cloze)}) | "
-      f"quiz {len(QUIZ)} (ans {len(F_quiz)}) | SAY {len(SAY)}")
+      f"quiz {len(QUIZ)} (ans {len(F_quiz)}) | extra {len(EXTRA)} (cards {len(EXTRA_CARDS)}) | SAY {len(SAY)}")
 print('TITLE:', META['title'])

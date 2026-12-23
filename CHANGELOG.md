@@ -1,5 +1,21 @@
 # الجديد | What's new
 
+## 2.2.0 (2026-12-23)
+
+- **Lesson Pack:** شكل جديد ثابت لملف PDF، سكربت واحد يرسم كل الصفحات بنفس الطريقة كل مرة
+- السكربت يفحص المحتوى قبل البناء ويوقف إذا نقص مصدر أو إجابة أو نقطة من الدرس
+- عدة دروس مع صفحة المحتويات وترقيم كامل الملف بأمر واحد
+- قسم للتفاصيل الإضافية من الكتاب بعد فحص التغطية، يظهر في الملف والصوت والفيديو
+- **Lesson Video:** يقرأ الشكل الجديد والقديم
+
+English
+
+- **Lesson Pack:** a new, fixed PDF layout, one script draws every page the same way each time
+- The script checks the content first and stops if a source, an answer or a point of the lesson is missing
+- Several modules with a contents page and page numbers for the whole file in one command
+- A part for extra book details found by the coverage check, included in the PDF, the audio and the video
+- **Lesson Video:** reads both the new and the old layout
+
 ## 2.1.1 (2026-12-23)
 
 - **Lesson PDF فقط:** تعليمات أبسط، وما تحمّل أي شي من الإنترنت
