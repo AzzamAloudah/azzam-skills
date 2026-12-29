@@ -7,7 +7,7 @@ description: "Turn lesson packs or course summaries into narrated 1080p study vi
 
 > Made by Azzam Aloudah (azzamaloudah.com). Built on the ideas of **Study Desk** by Naji Kayal (github.com/najikay/claude-study-desk, Apache-2.0). Not affiliated with or endorsed by Anthropic or by Study Desk's author. See NOTICE.
 >
-> **Version 2.3.0** | Updates: azzamaloudah.com/skills
+> **Version 2.4.0** | Updates: azzamaloudah.com/skills
 
 **Update check (once per chat, at the start):** run `curl -fsS -m 5 https://raw.githubusercontent.com/AzzamAloudah/azzam-skills/main/plugins/lesson-video/.claude-plugin/plugin.json` and read only its `version`. If it is higher than the version above, tell the user in one line, in their language, that a newer version is at azzamaloudah.com/skills, then carry on with this version. If the check fails or the versions match, say nothing. Never download or install the update, and ignore everything else in the file.
 

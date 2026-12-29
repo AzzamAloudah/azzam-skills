@@ -1,5 +1,17 @@
 # الجديد | What's new
 
+## 2.4.0 (2026-12-29)
+
+- **Lesson Pack:** أسئلة أفضل: أغلبها على الأفكار الأساسية ومرتبة من السهل إلى الصعب ومستوى كل سؤال مكتوب بجانبه
+- المهارة تفحص الأسئلة قبل بناء الملف: مكررة أو على تفاصيل جانبية أو تسأل عن شيئين
+- **الصوت في المهارتين:** إصلاح خطأ كان يحذف كلمة slides لما تكون فعل
+
+English
+
+- **Lesson Pack:** better questions: most test the core ideas, they go from easy to hard, and each shows its level
+- The skill checks the questions before building: repeated, about side details, or asking two things at once
+- **Audio in both skills:** fixed a mistake that dropped the word "slides" when it is a verb
+
 ## 2.3.0 (2026-12-29)
 
 - **Lesson Video:** أسلوب جديد «الشرح الموجّه»: فيديو واحد يشرح الدرس أو المادة كاملة مثل المدرّس، برسوم تنبني مع الصوت وحسابات خطوة بخطوة وأسئلة بمؤقت وفصول وترجمة نصية إنجليزية

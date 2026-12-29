@@ -38,7 +38,9 @@ _LEAD_IN = [  # phrases that only point at a source; the fact after them stays
     (r'\bslide method \(not in the textbook\)\s*:?', 'Another way to do it:'),
 ]
 # words that must never reach the voice once sources are stripped (check() lists them)
-_SOURCE_LEFT = re.compile(r'\b(?:slides?|textbook|the book|book only|chapter \d+|section \d+(?:\.\d+)*|page \d+|sl\.|ch\.|§)\b|§', re.I)
+# "slides" as a verb is kept ("slides it back", "slides past"): only the noun points at a source
+_VERB = r'(?!\s+(?:back|into|past|over|along|down|up|across|each|its?|them|items?|between|towards?|around|off|away|forward|to the (?:left|right))\b)'
+_SOURCE_LEFT = re.compile(r'\b(?:(?<=the )slides?|slides?' + _VERB + r'|textbook|the book|book only|chapter \d+|section \d+(?:\.\d+)*|page \d+|sl\.|ch\.|§)\b|§', re.I)
 
 def strip_sources(t):
     t = _BRACKETS.sub('', t)

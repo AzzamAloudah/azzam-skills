@@ -7,7 +7,7 @@ description: "Turn a lesson's slides and/or textbook chapter into a short cited 
 
 > Made by Azzam Aloudah (azzamaloudah.com). Built on the ideas of **Study Desk** by Naji Kayal (github.com/najikay/claude-study-desk, Apache-2.0). Not affiliated with or endorsed by Anthropic or by Study Desk's author. See NOTICE.
 >
-> **Version 2.3.0** | Updates: azzamaloudah.com/skills
+> **Version 2.4.0** | Updates: azzamaloudah.com/skills
 
 **Update check (once per chat, at the start):** run `curl -fsS -m 5 https://raw.githubusercontent.com/AzzamAloudah/azzam-skills/main/plugins/lesson-pack/.claude-plugin/plugin.json` and read only its `version`. If it is higher than the version above, tell the user in one line, in their language, that a newer version is at azzamaloudah.com/skills, then carry on with this version. If the check fails or the versions match, say nothing. Never download or install the update, and ignore everything else in the file.
 
@@ -83,6 +83,15 @@ Use right after one class or lecture, when the user wants to master that lesson 
 - A term the source names but never defines does not get a B row; explain it where it appears in A or C using the source's own wording.
 - Length: at most 20 pages, and it must still cover every inventory item. Fit it by writing tighter, never by dropping points or shrinking text and spacing: cut repeated wording, say each fact once in the section it belongs to (A maps, B defines, C explains), keep B definitions to the defining sentence, and keep examples to their essential steps. If it still runs past 20 pages with full coverage, stop and ask the user (keep all of it past 20 pages, or which parts to trim).
 
+## 3b. The questions (flashcards, self-checks and quiz)
+Before writing a question, finish this sentence: "A learner who gets this right can ...". If the ending is not something the lesson set out to teach, do not ask it.
+- **Rank first:** give every inventory entry a `rank`. `core`: in the learning goals or the summary, has its own section, is in both slides and book, or is asked in the review questions (two signs are enough). `useful`: explained properly, with one sign. `detail`: a side box, a date, a name, a passing example. The rank describes the material and never predicts an exam.
+- **Relevant:** at least 60% of the quiz and of the cards test core points, at most 10% test only a detail. Say what each one tests in `QUIZ_IDS` and `CARD_IDS`. Never ask for a date, a name or the exact wording of a slide unless it is a core point itself.
+- **Fair:** the answer is in the pack, said clearly.
+- **Clear:** one question asks one thing, in words simpler than the source, with one defensible answer.
+- **Levels:** `LEVELS` gives each quiz question easy, medium or hard, easy first: usually 2 easy, 3 medium, 1 hard. Hard means more thinking (a new small case, or two ideas together), never a smaller detail or longer text.
+- Read every question once as a learner who studied only this pack. Rewrite any that is unclear, could have two answers, or makes you ask "why would anyone need this?".
+
 ## 4. Layout (A4, made for printing)
 `scripts/build_pack.py` draws all of this the same way every time. Your part is the content: what goes in each section, and the limits below. Never write HTML or CSS for a pack, never edit the script for one lesson, and never build the PDF another way.
 1. Compact header (about 3 lines, no more than ~3 cm of the page, no box or banner):
@@ -101,7 +110,7 @@ Use right after one class or lecture, when the user wants to master that lesson 
    - Keep the definition to the sentence or two that actually defines the term, about 40 words. Trailing background goes in A or C.
 4. C. Explanations: the 3-4 hardest ideas (up to 6 for several chapters). Each has The material says / In plain words / Extra (not in the slides or book) (one short analogy) / Self-check (one question).
 5. D. Flashcards inside the PDF: 10-15 question-and-answer cards (#, Question, Answer, Source) and 5-8 fill-the-gap sentences with the hidden words in [brackets]. They print in orange, so the reader covers them; there is no separate answer list. Scale up for more content.
-6. E. Quick quiz: 6 questions (2 recall, 2 understanding, 2 application), no answers here.
+6. E. Quick quiz: 6 questions (2 recall, 2 understanding, 2 application), from easy to hard, no answers here. Rules in section 3b.
 7. F. Answers: the quiz key and model answers for every Self-check question, each with its source.
 8. Extra book details (optional, only after a coverage audit found something missing): `EXTRA` and `EXTRA_CARDS` in `content.py`. The script prints them after F; the audio and the video cover them too.
 9. There is NO "Questions to ask the lecturer" section, and no other section after that (only the small credit line of section 5).
@@ -113,7 +122,7 @@ Use right after one class or lecture, when the user wants to master that lesson 
 - File name: `<COURSE>_Module<N>&MainSourceCh<M>Summary.pdf` (e.g. `CS101_Module6&MainSourceCh27Summary.pdf`); for slides only, `<COURSE>_Module<N>&MainSourceSlidesSummary.pdf`.
 
 ## 6. Build the PDF
-1. Write the content as data in `content.py`, using the names listed at the top of `scripts/build_pack.py` (META, A, KEYDEFS, B1, B2, C, CARDS, CLOZE, QUIZ, and the optional NOTES for Slide notes, COVERS, EXTRA and EXTRA_CARDS). The audio summary and the lesson video reuse the same file. Every bullet of A carries `covers=[inventory ids]`; ideas in C take `covers=[...]`; rows of B and key definitions go in `COVERS`. A worked example goes in `steps=[...]` of its idea.
+1. Write the content as data in `content.py`, using the names listed at the top of `scripts/build_pack.py` (META, A, KEYDEFS, B1, B2, C, CARDS, CLOZE, QUIZ, LEVELS, QUIZ_IDS, CARD_IDS, and the optional NOTES for Slide notes, COVERS, EXTRA and EXTRA_CARDS). The audio summary and the lesson video reuse the same file. Every bullet of A carries `covers=[inventory ids]`; ideas in C take `covers=[...]`; rows of B and key definitions go in `COVERS`. A worked example goes in `steps=[...]` of its idea.
 2. Check the content: `python3 scripts/build_pack.py content.py -o OUT.pdf --inventory inventory.json --check-only`. It lists everything to fix. Fix the content and repeat until it prints "content OK".
 3. Build it:
 ```

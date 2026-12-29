@@ -22,9 +22,12 @@ content.py:
   CARDS   = [(question, answer, src), ...]    CLOZE = [(sentence with [hidden words], src), ...]
   QUIZ    = [(kind, question, answer, src), ...]    kind: recall / understanding / application
 Optional: NOTES = {bullet_label: 'Slide note: ...'}   COVERS = {term: [inventory ids]}   B1_TITLE, B2_TITLE   NO_ANALOGY = True
+          LEVELS = ['easy', 'medium', ...] one for each QUIZ question, easy first: printed beside the question
+          QUIZ_IDS, CARD_IDS = [[inventory ids], ...] what each question or card tests. With a rank ('core', 'useful', 'detail') on every
+          inventory entry, the script checks that most questions are on core points and almost none on details
           EXTRA = [(label, text, src), ...] and EXTRA_CARDS = [(question, answer, src), ...]: book details a coverage audit added
 """
-import argparse, glob, html, importlib.util, io, json, os, re, subprocess, sys, tempfile
+import argparse, difflib, glob, html, importlib.util, io, json, os, re, subprocess, sys, tempfile
 
 NAVY, ORANGE = '#1b2f5e', '#d2691e'
 MARGIN = "54px 61px 20.4mm 61px"                                # top right bottom left
@@ -88,7 +91,7 @@ def load(path):
     spec = importlib.util.spec_from_file_location('content', path); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     g = lambda k, d=None: getattr(m, k, d if d is not None else []) or (d if d is not None else [])
     c = {k: g(k) for k in ('A', 'KEYDEFS', 'B1', 'B2', 'C', 'CARDS', 'CLOZE', 'QUIZ')}
-    c.update(META=g('META', {}), EXTRA=g('EXTRA'), EXTRA_CARDS=g('EXTRA_CARDS'), NOTES=g('NOTES', {}), COVERS=g('COVERS', {}), B1_TITLE=g('B1_TITLE', ''), B2_TITLE=g('B2_TITLE', ''))
+    c.update(META=g('META', {}), EXTRA=g('EXTRA'), EXTRA_CARDS=g('EXTRA_CARDS'), NOTES=g('NOTES', {}), COVERS=g('COVERS', {}), B1_TITLE=g('B1_TITLE', ''), B2_TITLE=g('B2_TITLE', ''), LEVELS=g('LEVELS'), QUIZ_IDS=g('QUIZ_IDS'), CARD_IDS=g('CARD_IDS'))
     c['NO_ANALOGY'] = ARG.no_analogy or bool(getattr(m, 'NO_ANALOGY', False))
     return c
 
@@ -137,12 +140,30 @@ def check(c, name, inventory):
     if len(kinds) != 6 or any(kinds.count(k) != 2 for k in set(kinds)): warn.append(f'quiz has {len(kinds)} questions: the usual is 6, two of each kind')
     for k, lo, hi in (('CARDS', 10, 15), ('CLOZE', 5, 8), ('C', 3, 6)):
         if c[k] and not lo <= len(c[k]) <= hi: warn.append(f'{k} has {len(c[k])} items: the usual is {lo} to {hi}')
+    order = ('easy', 'medium', 'hard'); L = c['LEVELS']
+    if not L: warn.append('LEVELS is missing: give every quiz question a level')
+    elif len(L) != len(c['QUIZ']) or set(L) - set(order): fix.append('LEVELS: one of easy, medium, hard for each quiz question')
+    elif [order.index(x) for x in L] != sorted(order.index(x) for x in L): fix.append('QUIZ: put the easy questions first, then medium, then hard')
+    elif L.count('hard') > len(L) / 3: fix.append(f'QUIZ: {L.count("hard")} of {len(L)} are hard. At most a third')
+    ask = [('quiz', i, q[1]) for i, q in enumerate(c['QUIZ'], 1)] + [('card', i, q[0]) for i, q in enumerate(c['CARDS'], 1)]
+    for j, (w, i, q) in enumerate(ask):
+        if w == 'quiz' and q.count('?') > 1: fix.append(f'quiz {i}: asks more than one question. Ask one thing')
+        if len(q.split()) > 40: warn.append(f'{w} {i}: {len(q.split())} words. Say it shorter')
+        if any(difflib.SequenceMatcher(None, p.lower(), q.lower()).ratio() > .9 for _, _, p in ask[:j]): fix.append(f'{w} {i}: almost the same as an earlier question')
     if inventory:
         inv = json.load(open(inventory, encoding='utf-8')); inv = inv.get('items', inv) if isinstance(inv, dict) else inv
         got = {str(i) for _, bs in c['A'] for b in bs for i in (b[3] if len(b) > 3 else [])} | {str(i) for x in c['C'] for i in x.get('covers', [])}
         got |= {str(i) for ids in c['COVERS'].values() for i in ids}
         need = [e for e in inv if e.get('type') != 'skip']; left = [e for e in need if str(e['id']) not in got]
         fix += [f'not covered: {e["id"]} ({e.get("text", "")[:70]}) {e.get("cite", e.get("source", ""))}' for e in left]
+        rank = {str(e['id']): e.get('rank') for e in need}
+        for k, n in (('QUIZ', 'quiz'), ('CARD', 'card')):
+            I = c[k + '_IDS']; N = len(c['QUIZ' if k == 'QUIZ' else 'CARDS'])
+            if not I or None in rank.values(): warn.append(f'{k}_IDS, or a rank on the inventory entries, is missing: relevance was not checked'); continue
+            if len(I) != N: fix.append(f'{k}_IDS: one list for each {n}'); continue
+            top = [min((('core', 'useful', 'detail').index(rank.get(str(x)) or 'detail') for x in ids), default=2) for ids in I]
+            if top.count(0) < .6 * N: fix.append(f'{n}: {top.count(0)} of {N} test a core point. At least 60% must')
+            if top.count(2) > .1 * N: fix.append(f'{n}: {top.count(2)} of {N} test only a detail. At most 10%')
         print(f'{name}: inventory {len(need) - len(left)}/{len(need)} covered, {len(inv) - len(need)} skipped')
     for w in warn: print(f'{name}: note: {w}')
     if fix: sys.exit(f'{name}: FIX THE CONTENT ({len(fix)})\n- ' + '\n- '.join(fix))
@@ -192,7 +213,7 @@ def page(c, breaks, credit):
                  + f'<p><b class="k">Self-check:</b> {rich(x["q"])}</p></div>')
     o.append(h2('D', 'D. Flashcards') + '<h3>Question and answer cards</h3>' + cards(c['CARDS']))
     o.append('<h3>Fill the gap (cover the orange words)</h3>' + ol(re.sub(r'(\[.+?\])', r'<span class="gap">\1</span>', rich(t)) + cite(s) for t, s, *_ in c['CLOZE']))
-    o.append(h2('E', 'E. Quick quiz') + '<p class="hint">Answer on your own first; the key is in section F.</p>' + ol(f'<b>({k.capitalize()})</b> {rich(q)}' for k, q, *_ in c['QUIZ']))
+    o.append(h2('E', 'E. Quick quiz') + '<p class="hint">Answer on your own first; the key is in section F.</p>' + ol(f'<b>({k.capitalize()}{", " + c["LEVELS"][i] if c["LEVELS"] else ""})</b> {rich(q)}' for i, (k, q, *_) in enumerate(c['QUIZ'])))
     o.append(h2('F', 'F. Answers') + '<h3>Quiz key</h3>' + ol(rich(stop(a)) + cite(s) for k, q, a, s, *_ in c['QUIZ']))
     o.append('<h3>Self-check model answers (section C)</h3>' + ol(f'<b>{rich(x["title"])}:</b> {rich(stop(x["a"]))}{cite(x.get("asrc") or x["src"])}' for x in c['C']))
     if c['EXTRA']:

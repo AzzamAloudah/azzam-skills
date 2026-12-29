@@ -295,7 +295,7 @@ for i, (sent, s) in enumerate(CLOZE_RAW):
 
 QUIZ = []
 for i, (q, s) in enumerate(QUIZ_RAW):
-    m = re.match(r'\**\((recall|understanding|application)\)\**\s*(.*)', q, re.I)
+    m = re.match(r'\**\((recall|understanding|application)(?:, (?:easy|medium|hard))?\)\**\s*(.*)', q, re.I)
     kind, qq = (m.group(1).lower(), m.group(2)) if m else ('', q)
     a, asrc = F_quiz[i] if i < len(F_quiz) else ('', '')
     QUIZ.append((kind, qq, a, asrc))
