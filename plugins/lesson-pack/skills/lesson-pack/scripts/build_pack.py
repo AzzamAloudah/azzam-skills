@@ -206,7 +206,7 @@ def footer(M):
     sig = f'<div style="font-size:7pt">{html.escape(ARG.signature, quote=False)}</div>' if ARG.signature else ''
     title = html.escape(f'{M["course"]} - Module {M["module"]}: {M["title"]}', quote=False)
     return ('<div style="font-family:Liberation Sans,Arimo,Arial,sans-serif;width:100%;text-align:center;color:#343434;line-height:1.1;font-size:8pt">'
-            f'<div>{title} - page <span class="pageNumber"></span></div>{sig}</div>')
+            f'<div>{title} - page <span class="pageNumber"></span>/<span class="totalPages"></span></div>{sig}</div>')
 
 
 # ------------------------------------------------------------------ 3. render
@@ -297,7 +297,7 @@ def assemble(parts, mods, out):
             info = ['<b>How each module is laid out.</b> A. Lesson summary (follows the lesson\'s own contents, with a Key definitions box) · B. Definitions (B1 terms the slides define, B2 terms only the book defines) · C. Explanations of the hardest ideas · D. Flashcards and fill-in sentences · E. Quick quiz · F. Answers.']
             if ex: info.append(f'<b>Extra book details.</b> Module{"s" * (len(ex) > 1)} {", ".join(ex)} end{"s" * (len(ex) == 1)} with a short "Extra book details" part: textbook details that a check against the full chapters found missing.')
             info += ['<b>Reading the citations.</b> "Sl.12" is slide 12 of that module\'s deck. "Ch.3 §3.2.1" is a section of the textbook. "(book only)" marks textbook content that is not on the slides.',
-                     '<b>Page numbers.</b> The number at the top right of every page counts through the whole file (use it with this contents table). The footer gives the page within each module.']
+                     '<b>Page numbers.</b> The number at the top right of every page counts through the whole file (use it with this contents table). The footer gives the page within each module, out of the total for that module.']
             ps = [Paragraph(t, ParagraphStyle('i', fontName=R, fontSize=9, leading=12.5, textColor=X('#333333'))) for t in info]; hs = [p.wrap(w - 18, 900)[1] for p in ps]
             y += 12; bh = sum(hs) + 4 * (len(ps) - 1) + 14; c.setFillColor(X('#f6f8fc')); c.setStrokeColor(navy); c.setLineWidth(.8); c.rect(x0, H - y - bh, w, bh, stroke=1, fill=1); y += 7
             for p, h in zip(ps, hs): p.drawOn(c, x0 + 9, H - y - h); y += h + 4

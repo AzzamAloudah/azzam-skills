@@ -1,5 +1,17 @@
 # الجديد | What's new
 
+## 2.3.0 (2026-12-29)
+
+- **Lesson Video:** أسلوب جديد «الشرح الموجّه»: فيديو واحد يشرح الدرس أو المادة كاملة مثل المدرّس، برسوم تنبني مع الصوت وحسابات خطوة بخطوة وأسئلة بمؤقت وفصول وترجمة نصية إنجليزية
+- **Lesson Pack:** رقم الصفحة في أسفل الملف يظهر من مجموع صفحات الدرس، مثل 5/20
+- المهارتان تعرضان لك قائمة بكل اللي تقدر تسويه أول ما تستخدمها في أي محادثة
+
+English
+
+- **Lesson Video:** a new style, the guided explainer: one video that teaches a module or a whole course like a tutor, with drawings that build as the voice speaks, step-by-step calculations, timed recall, chapters and English subtitles
+- **Lesson Pack:** the footer counts each page out of the module's total, such as 5/20
+- Both skills show a short list of what they can do the first time you use them in a chat
+
 ## 2.2.0 (2026-12-23)
 
 - **Lesson Pack:** شكل جديد ثابت لملف PDF، سكربت واحد يرسم كل الصفحات بنفس الطريقة كل مرة

@@ -1,0 +1,11 @@
+const {chromium}=require('playwright'),fs=require('fs');
+(async()=>{const L=JSON.parse(fs.readFileSync(process.argv[2]));const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});
+for(const s of L){const kf=s.dir+'/'+String(s.i).padStart(3,'0')+'.key';if(fs.existsSync(kf)&&fs.readFileSync(kf,'utf8')==s.key)continue;
+ await p.setContent(s.html);
+ const r=await p.evaluate(()=>{const b=document.querySelector('.body'),h=document.querySelector('h2');if(document.body.className=='opening')return 1;const top=Math.max(170,h.offsetTop+h.offsetHeight+18);b.style.top=top+'px';let z=1;const over=()=>{let m=0;for(const c of b.children){m=Math.max(m,c.getBoundingClientRect().bottom)}let mt=1e9;for(const c of b.children)mt=Math.min(mt,c.getBoundingClientRect().top);let w=0;b.querySelectorAll('.card,td,.eq,.li,.sm,.call').forEach(e=>{if(e.scrollWidth>e.clientWidth+3)w=1});return m>1080-60||mt<top-4||w};while(over()&&z>.55){z-=.03;b.style.zoom=z;b.style.top=(top/z)+'px';b.style.left=(90/z)+'px';b.style.right=(90/z)+'px';b.style.bottom=(72/z)+'px'}
+  let bad=[];document.querySelectorAll('svg.dg').forEach(s=>{const R=s.getBoundingClientRect();s.querySelectorAll('text').forEach(t=>{const q=t.getBoundingClientRect();if(q.left<20||q.right>1905||q.bottom>1075)bad.push(t.textContent)})});return [z,bad]});
+ if(r!==1&&(r[0]<.85||r[1].length))console.log('FIT',s.dir.slice(-2),s.i,r[0].toFixed(2),r[1].join('|').slice(0,200));
+ for(const k of s.steps){await p.evaluate(({k,sec})=>{if(typeof k==='number'){document.querySelectorAll('[data-s]').forEach(e=>{const n=+e.dataset.s;e.classList.toggle('vis',n<=k);e.classList.toggle('now',n==k)})}else{const a=document.getElementById('ans'),m=document.getElementById('mid');a.style.opacity=k=='a'?1:0;if(k[0]=='t'){const n=+k.slice(1),c=2*Math.PI*58;m.innerHTML=`<svg width=150 height=150><circle cx=75 cy=75 r=58 fill=none stroke=#e4d9bd stroke-width=14 /><circle cx=75 cy=75 r=58 fill=none stroke=#d0661c stroke-width=14 stroke-dasharray="${c*n/sec} ${c}" transform="rotate(-90 75 75)"/><text x=75 y=93 text-anchor=middle font-size=52 font-weight=700 fill=#1f3a68>${n}</text></svg>`}else m.innerHTML=''}},{k,sec:s.sec});
+  await p.screenshot({path:s.dir+'/'+String(s.i).padStart(3,'0')+'_'+k+'.png'})}
+ fs.writeFileSync(kf,s.key)}
+await b.close()})().catch(e=>{console.error(e);process.exit(1)})

@@ -1,7 +1,7 @@
 {
   "name": "lesson-video",
-  "version": "2.2.0",
-  "description": "Turns a lesson pack or summary PDF into a narrated review video with timed recall",
+  "version": "2.3.0",
+  "description": "Turns a lesson pack or course summary into a guided explainer video or a review video with timed recall",
   "author": { "name": "Azzam Aloudah", "url": "https://azzamaloudah.com" },
   "homepage": "https://azzamaloudah.com/skills/",
   "repository": "https://github.com/AzzamAloudah/azzam-skills",
