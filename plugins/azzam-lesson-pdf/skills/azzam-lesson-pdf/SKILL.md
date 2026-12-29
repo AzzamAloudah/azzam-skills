@@ -7,11 +7,39 @@ description: "Turns a lesson's slides and/or textbook chapter into a short study
 
 > Made by Azzam Aloudah (azzamaloudah.com). Built on the ideas of **Study Desk** by Naji Kayal (github.com/najikay/claude-study-desk, Apache-2.0). Not affiliated with or endorsed by Anthropic or by Study Desk's author. See NOTICE.md.
 >
-> **Version 2.1.1**
+> **Version 2.4.0**
 
-**Needs:** "Code execution and file creation" turned on. Build the PDF with the Python, PDF and browser tools already in the workspace, and do not download anything. If a tool this needs is not there, use another one that is; if none can make the PDF, tell the user plainly. Nothing the user shares is sent anywhere.
+**Needs:** "Code execution and file creation" turned on. The bundled Python scripts build the PDF with the tools already in the workspace. If one of those tools is missing, say so plainly. Nothing the user shares is sent anywhere.
 
 Use right after one class or lecture, when the user wants to master that lesson and share the pack as is. The source can be the lesson's slides, the textbook chapter(s) the class covered, or both. It works at three sizes: a single module, a midterm pack (a range of modules), or a full course summary (all modules); section 1 asks which. This skill is self-contained: it does not depend on any other skill.
+
+## What this skill can do (show it to the user)
+
+**First use in a chat: always show this list first, once**
+- The first time this skill is used in a chat, your first message starts with the list below, whether or not files are attached and whatever was asked. Then carry on in the same message: ask the questions of section 1, or ask for the files if there are none. Do not wait for a reply to the list itself.
+- Copy it word for word, in the user's language: the Arabic one for Arabic, the English one for English, and a faithful translation for any other language. Keep the same order and the bold labels, and add nothing.
+- Show it once per chat. Show it again only when the user asks what this skill can do. If they ask not to see it, leave it out.
+- In the final message, name in one line what else on the list could be made from the same material and was not.
+
+**العربية**
+
+**وش تقدر تسوي مهارة Lesson PDF**
+- **ملف المذاكرة:** ملخص وتعريفات وأصعب الأفكار وبطاقات مراجعة واختبار مع إجاباته
+- **أي حجم:** درس واحد أو ميدتيرم أو مادة كاملة في ملف واحد بفهرس
+- **المصادر:** رقم السلايد أو قسم الكتاب بجانب كل معلومة وتنبيه إذا اختلفوا
+- **المواد التقنية:** إعادة حساب الأمثلة وبدون تشبيهات إذا حبيت
+- **عند الطلب لأكثر من درس:** نسخة طباعة وفحص تغطية ودليل قصة واحدة مع امتحان تدريبي محلول
+
+**English**
+
+**What Lesson PDF can do**
+- **Study PDF:** summary, definitions, the hardest ideas, flashcards and a quiz with answers
+- **Any size:** one lesson, a midterm or a full course in one file with a contents page
+- **Sources:** the slide number or book section beside every fact, and a note where they disagree
+- **Technical courses:** worked examples recalculated, and no analogies if you prefer
+- **On request, for several lessons:** a print-friendly pack, a coverage check, and a one-story guide with a solved practice exam
+
+**Limits, say them only when they matter:** the layout is made for English material. It never predicts exam questions, and it needs the user's own slides or book. Never promise anything that is not on the list.
 
 ## 1. Before building: ask, never guess
 - Never guess anything the pack depends on. Read the attached files first (section 2's reading step), then ask about everything that is not stated outright, all in one AskUserQuestion round (up to 4 questions per call; use more calls if needed), before writing any content. Wait for the answers.
@@ -21,13 +49,13 @@ Use right after one class or lecture, when the user wants to master that lesson 
   - which source(s) the pack is built from, and which chapter(s) of a textbook the class covered;
   - that the course's required textbook (the one named on the slides' reading list or by the user) is attached. If it is not, ask the user to upload it or point to an official or open-access copy; never build from slides alone without telling the user, and never download an unauthorized copy.
   - the date of the class, or that there is none;
-  - whether the course is already technical (then ask: drop the analogy lines, "Extra" analogies, from the pack? Default for technical courses: yes);
+  - whether the course is already technical (then ask: drop the analogy lines, "Extra" analogies, from the pack? Default for technical courses: yes, `--no-analogy`);
   - whether, once the lessons exist, they also want any of the course-level extras in section 9 (print-friendly course pack, coverage check, one-story guide + solved exam).
 - Also ask whenever any of these come up: two attached decks are the same (split the chapter, one pack for both, or one pack each); a slide or page is unreadable or cut off; something could belong to more than one lesson; a figure, number or formula in the source looks wrong; anything else where you would otherwise have to pick an option yourself.
 - If a question comes up later (while writing or building), stop and ask it then; don't fill the gap with a guess.
 
 ## 2. Read everything and build a coverage inventory (before writing any content)
-- Text: extract it with the page layout kept. For a PowerPoint file, also read the speaker notes.
+- Text: extract it with the page layout kept. For a .pptx, also read the speaker notes.
 - Look at EVERY page as an image (about 80 dpi), not only image-only pages: text extraction misses diagrams, tables drawn as images, equations, callout boxes and highlighted text.
 - Write `inventory.json`: one entry per item, each with id, type, short text and source cite. Types: heading, definition, key term, list (keep every item), example or worked example, formula/procedure/algorithm, figure, table, comparison, warning or note, chapter summary or review box, end-of-chapter question.
   - Slides: at least one entry per content slide.
@@ -50,7 +78,17 @@ Use right after one class or lecture, when the user wants to master that lesson 
 - A term the source names but never defines does not get a B row; explain it where it appears in A or C using the source's own wording.
 - Length: at most 20 pages, and it must still cover every inventory item. Fit it by writing tighter, never by dropping points or shrinking text and spacing: cut repeated wording, say each fact once in the section it belongs to (A maps, B defines, C explains), keep B definitions to the defining sentence, and keep examples to their essential steps. If it still runs past 20 pages with full coverage, stop and ask the user (keep all of it past 20 pages, or which parts to trim).
 
+## 3b. The questions (flashcards, self-checks and quiz)
+Before writing a question, finish this sentence: "A learner who gets this right can ...". If the ending is not something the lesson set out to teach, do not ask it.
+- **Rank first:** give every inventory entry a `rank`. `core`: in the learning goals or the summary, has its own section, is in both slides and book, or is asked in the review questions (two signs are enough). `useful`: explained properly, with one sign. `detail`: a side box, a date, a name, a passing example. The rank describes the material and never predicts an exam.
+- **Relevant:** at least 60% of the quiz and of the cards test core points, at most 10% test only a detail. Say what each one tests in `QUIZ_IDS` and `CARD_IDS`. Never ask for a date, a name or the exact wording of a slide unless it is a core point itself.
+- **Fair:** the answer is in the pack, said clearly.
+- **Clear:** one question asks one thing, in words simpler than the source, with one defensible answer.
+- **Levels:** `LEVELS` gives each quiz question easy, medium or hard, easy first: usually 2 easy, 3 medium, 1 hard. Hard means more thinking (a new small case, or two ideas together), never a smaller detail or longer text.
+- Read every question once as a learner who studied only this pack. Rewrite any that is unclear, could have two answers, or makes you ask "why would anyone need this?".
+
 ## 4. Layout (A4, made for printing)
+`scripts/build_pack.py` draws all of this the same way every time. Your part is the content: what goes in each section, and the limits below. Never write HTML or CSS for a pack, never edit the script for one lesson, and never build the PDF another way.
 1. Compact header (about 3 lines, no more than ~3 cm of the page, no box or banner):
    - Line 1: the lesson title, 15-16 pt bold navy, with the course code in front ("CS101 · Module 6: <title>").
    - Line 2, one line in 8.5 pt grey: "Built from: <slides / Ch.N> · Cited as Sl.N / Ch.N §N.N · <date if known>".
@@ -58,50 +96,44 @@ Use right after one class or lecture, when the user wants to master that lesson 
 2. A. Lesson summary: one bullet per source section or slide group (no fixed cap), each with a bold topic label, one to three short sentences, and its source in small grey brackets.
    - When a textbook chapter is a source, group the bullets under the chapter's OWN section headings ("§4.2 CPU Basics and Organization"), in the book's order. Slide-only points go under the book section they belong to, marked "(slides only)". With several chapters, one block per chapter headed "Chapter N - <title>", with its sections inside.
    - Only for a slides-only pack: group the bullets under the deck's OWN numbered Contents (or Outline / Agenda) slide, one heading per deck section, in the same order. Never emit a flat list.
-   - Hard limit: about 40-50 words and at most 3 sentences per bullet, with at most 5 or 6 bold terms in it. A is a map of the lesson, not a retelling of it. If a bullet runs past that, the extra belongs in B (as definitions) or C (as an explanation). Move it; never keep it in both places.
-   - Measure it before building the PDF: print the word count and sentence count of every A bullet, and fix any that are over.
-   - Then a boxed "Key definitions" list: every key term in bold with a one-line plain-words definition. Never a bare list of term names. Set it in two columns so it does not waste a page.
+   - Aim for 40-50 words and at most 3 sentences per bullet (the script warns above that and stops at 70 words), with at most 5 or 6 bold terms in it. A is a map of the lesson, not a retelling of it. If a bullet runs past that, the extra belongs in B (as definitions) or C (as an explanation). Move it; never keep it in both places.
+   - Then a boxed "Key definitions" list: every key term in bold with a one-line plain-words definition. Never a bare list of term names. The script sets it in two columns and lets it run on to the next page.
 3. B. Definitions you need, in two tables (Term, Definition in the material's words, In plain words, Source):
    - B1. Terms the slides define. Where the book also defines the term, use the book's definition and cite both; flag a differing slide definition with a Slide note.
    - B2. Terms the book defines that are not on the slides. Include this whenever there are both slides and a chapter. Every row carries a real definition.
    - One row per term. Never put several terms in one row, and never make a row out of a topic or a question ("Why X is hard", "The three levels of Y"); those belong in A or C.
    - Keep the definition to the sentence or two that actually defines the term, about 40 words. Trailing background goes in A or C.
 4. C. Explanations: the 3-4 hardest ideas (up to 6 for several chapters). Each has The material says / In plain words / Extra (not in the slides or book) (one short analogy) / Self-check (one question).
-5. D. Flashcards inside the PDF: 10-15 question-and-answer cards (#, Question, Answer, Source) and 5-8 cloze sentences with hidden words in bold brackets; scale up for more content.
-6. E. Quick quiz: 6 questions (2 recall, 2 understanding, 2 application), no answers here.
+5. D. Flashcards inside the PDF: 10-15 question-and-answer cards (#, Question, Answer, Source) and 5-8 fill-the-gap sentences with the hidden words in [brackets]. They print in orange, so the reader covers them; there is no separate answer list. Scale up for more content.
+6. E. Quick quiz: 6 questions (2 recall, 2 understanding, 2 application), from easy to hard, no answers here. Rules in section 3b.
 7. F. Answers: the quiz key and model answers for every Self-check question, each with its source.
-8. There is NO "Questions to ask the lecturer" section, and no other section after F (only the small credit line of section 5).
+8. Extra book details (optional, only after a coverage audit found something missing): `EXTRA` and `EXTRA_CARDS` in `content.py`. The script prints them after F.
+9. There is NO "Questions to ask the lecturer" section, and no other section after that (only the small credit line of section 5).
 
 ## 5. Credit line, file name
 - The work belongs to the person who made it. Never write "Prepared by" or "Author" with anyone's name on it, and leave the PDF Author field empty.
 - The only credit is for the tool: one small line, centred, 7.5 pt light grey, once, straight after the last answer in section F: "Made with Lesson PDF by Azzam Aloudah (azzamaloudah.com)". Word for word and nowhere else in the PDF. In a merged midterm or course PDF it appears once, at the very end, not after each module.
-- If the user asks to leave the credit out, leave it out. In the final message, say in one short line that it is there and can be removed.
+- `build_pack.py` and `story_exam_pdf.py` add this line by themselves. If the user asks to leave it out, pass `--no-credit`. In the final message, say in one short line that it is there and can be removed.
 - File name: `<COURSE>_Module<N>&MainSourceCh<M>Summary.pdf` (e.g. `CS101_Module6&MainSourceCh27Summary.pdf`); for slides only, `<COURSE>_Module<N>&MainSourceSlidesSummary.pdf`.
 
 ## 6. Build the PDF
-- Write the content as data in `content.py`. Every item carries `covers=[inventory ids]`:
-  - `META = dict(course='CS101', module=6, title='...')`
-  - `A = [(heading, [(label, text, src, covers), ...]), ...]`, `KEYDEFS = [(term, one_line_definition), ...]`
-  - `B1` and `B2 = [(term, definition_in_material, plain_words, src), ...]`
-  - `C = [dict(title, says, plain, extra, q, a, src), ...]`
-  - `CARDS = [(question, answer, src), ...]`, `CLOZE = [(sentence with [hidden words], src), ...]`, `QUIZ = [(kind, question, answer, src), ...]`
-- Generate one HTML file and render it to PDF with a headless browser: A4, Liberation Sans, navy h2, orange h3, beige tables, centred footer "<course> - <lesson> - page k/N", where k/N counts the pages of this module's pack ("page 5/15" for a 15-page module). In a merged midterm or full-course PDF each module keeps its own k/N and the whole PDF also gets "p. N of M" at the top (section 9a). Rows must not split across pages; headings must not be orphaned.
-- Page layout (easy to read, no wasted paper):
-  - Sections run on down the same page under their heading. Force a lettered section (A, B, C ...) onto a new page only when its heading would otherwise start in the bottom ~20% of the text area (too little room for the heading and its first block).
-  - CSS alone cannot decide this, so do it in passes: render once with no forced breaks, find the y position of each section heading from the text positions in the rendered PDF, force a break before any heading in the bottom 20%, and render again. Repeat until the set of breaks stops changing (2-3 passes).
-  - Keep it airy: body text 11 pt, line height about 1.4, clear space between bullets, boxes and table rows. Never shrink text or spacing to fit more on a page.
-  - Inside a section, pages run on without gaps: keep together only small blocks (one table row, one card, one explanation box, a heading with the first lines after it). Long tables may split between rows, with the header row repeated on the next page (`thead { display: table-header-group }`).
+1. Write the content as data in `content.py`, using the names listed at the top of `scripts/build_pack.py` (META, A, KEYDEFS, B1, B2, C, CARDS, CLOZE, QUIZ, LEVELS, QUIZ_IDS, CARD_IDS, and the optional NOTES for Slide notes, COVERS, EXTRA and EXTRA_CARDS). Every bullet of A carries `covers=[inventory ids]`; ideas in C take `covers=[...]`; rows of B and key definitions go in `COVERS`. A worked example goes in `steps=[...]` of its idea.
+2. Check the content: `python3 scripts/build_pack.py content.py -o OUT.pdf --inventory inventory.json --check-only`. It lists everything to fix. Fix the content and repeat until it prints "content OK".
+3. Build it:
+```
+python3 scripts/build_pack.py content.py -o OUT.pdf --inventory inventory.json
+```
+   For a technical course add `--no-analogy` (or `NO_ANALOGY = True`). For a midterm or full course give all the content files in order, with `--course-title "<course title>" --subtitle "Full Course Summary: Modules 1-13"` (or "Midterm Summary: Modules 1-6"), and `main_source` in every META plus `course_built` in the first one: one run builds every module and adds the contents page, "p. N of M" at the top right of every page, and PDF bookmarks. The footer counts each module on its own, out of its total ("page 5/20").
+4. If it prints "FIX", change the content it names and run it again.
+
+The same content always gives the same PDF: fonts, colours, tables, page breaks, footers and page numbers are all decided by the script.
 
 ## 7. Checks (before sending)
-0. Length: the PDF is at most 20 pages (or the length the user approved in section 3).
-1. Coverage script: every non-skip inventory id must appear in `covers` of at least one item in A, B or C (cards and quiz alone do not count). Print the uncovered ids, add them, and rebuild until none are left.
-2. Text check: extract the rendered PDF's text and confirm every key term and defined term in the inventory appears in it, and that there is no "Questions to ask the lecturer" section. Every slide/book disagreement found while reading must appear as a "Slide note" line, with the book's version in the main text.
-3. Second reading: go back to the source and re-read it page by page against the finished PDF, listing anything that is missing, wrong or mis-cited. Fix what you find, and say in the chat what it was.
-4. Page check: render every page at low resolution (about 40 dpi, grey) and, in Python, find where the content ends on each page (the lowest dark pixel above the footer). Every page except the last must be at least about 75% full, and no page may be blank. A shorter page is a fail: find the cause (a forced break that should not be there, or an oversized keep-together block) and rebuild. Report the page count and the fullness of the worst page in the chat.
-5. Header check: on page 1, the header (title to the top of section A's heading) must take no more than about 3 cm.
-6. Density check: no page may be a wall of text. If a page is one unbroken block of bullets with no table, box or white space, split it or move detail into B or C.
-7. Count check (for a course of several lessons): in Python, load every `content.py` and print a table of the number of A bullets, B1, B2, C, cards, cloze and quiz per module. Flag a module with quiz other than 6, cards outside 10-15, cloze outside 5-8, C outside 3-6, or cards or quiz below the other modules (one module coming out a single card short is a typical slip). Confirm each flag against the pack, then fix it.
-8. Look at the rendered pages (page 1 top and one footer), then send the PDF with SendUserFile.
+`build_pack.py` already checks these and stops on a problem, so don't repeat them by hand: every inventory item covered, a source on every item, an answer for every question, at most 20 pages, no page left too empty. Pass on its page count and emptiest page in the chat. What is left for you:
+1. Slide/book disagreements: every one found while reading is in `NOTES`, with the book's version in the main text.
+2. Second reading: go back to the source and re-read it page by page against the finished PDF, listing anything missing, wrong or mis-cited. Fix it in `content.py` and build again, and say in the chat what it was.
+3. Count check (for a course of several lessons): run `python3 scripts/check_counts.py content_m*.py` and confirm each flag against the source (one module coming out a single card short is a typical slip).
+4. Look at page 1 and one later page, then send the PDF with SendUserFile.
 
 ## 8. Finish
 Coverage audit in the chat: number of inventory items and how many are covered, items marked skip with their reasons, what the second reading found and fixed (or that nothing was missed), and the page count with the worst page's fullness.
@@ -111,22 +143,19 @@ Then one or two sentences on what is inside, and "Next:" read A, test yourself w
 ## 9. Course-level extras (ask first, one question each; never start them unasked)
 For a midterm pack or a full course summary, section 9a's cover and contents table are always made (no need to ask). Then offer the rest with AskUserQuestion (multi-select): "Print-friendly reflow", "Coverage check", "One-story guide + solved exam". Do only what was ticked.
 
-### 9a. Course pack: cover, contents table and page numbers (default for midterm and full course)
-- Merge the lesson packs in course order (or take the user's existing summary PDF). The contents table is the most useful page of a long PDF, so it is always included for a midterm pack or full course; for a single module it is left out unless asked.
-- Print-friendly reflow (only when ticked) makes the merged PDF printable. Print-friendly does NOT mean greyscale: keep the colours (navy, orange, beige) and keep the layout and colours of the existing packs.
-- Add a cover with a contents table: the course code and title, a subtitle such as "Modules 1-13 study summary", and one row per module with its full title and start page. Find each start page by reading the merged PDF for the "COURSE · Module N: title" headings (titles that wrap onto two lines included), and count the cover in the numbers. Then stamp "p. N of M" for the whole PDF at the top right and the module's own page "k/N" at the bottom right. Stamps go in the page margins only: before stamping, check that no text is already there, and keep each pack's own footer.
-- Keep the 75% rule: no page may be near-empty. Fix short pages by reflowing content onto the previous page (re-cut the page images or rebuild from the content data), never by overlaying text on top of existing pages. Re-run the page check of section 7 on the final PDF and report the page count and the worst page.
-- Footers must sit clear of the bottom edge of the printable area; check page 1 and a middle page at full size.
+### 9a. Course pack: contents table and page numbers (default for midterm and full course)
+- Section 6 step 3 makes all of this in one run: the contents table with each module's pages, "p. N of M" at the top right, and each module's own page count in the footer. A single module has no contents table unless asked.
+- The pack is made for printing and keeps its colours. "Print-friendly reflow" (only when ticked) means shortening the blocks that leave a page short, then building again.
 
 ### 9b. Coverage check (is anything in the book missing from the pack?)
 1. For each chapter, list its review questions, chapter summary, tables, sidebars/boxes and index terms (from the book's own index when it has one).
 2. Search the pack text (extracted from the PDF) for each item and record where it is covered (pack page) or that it is missing. Items that need material the book does not contain (for example review questions about a topic the edition does not teach) are noted as "not in this edition", not as gaps.
-3. Output a short supplement PDF (same colours and footer as the pack) with only the missing concepts, each keyed to the pack page where it belongs ("Add to p. 16") and cited as in section 3. Write the gaps to `coverage_notes.md` first (see `templates/coverage_notes_template.md`) and build the supplement from it. Never add content the book does not contain.
+3. For a pack built with this skill, put the gaps in `EXTRA` and `EXTRA_CARDS` of that module's `content.py` and build again. For any other PDF, output a short supplement PDF (same colours and footer as the pack) with only the missing concepts, each keyed to the pack page where it belongs ("Add to p. 16") and cited as in section 3. Write the gaps to `coverage_notes.md` first (see `templates/coverage_notes_template.md`) and build the supplement from it. Never add content the book does not contain.
 
 ### 9c. One-story guide + solved exam (question-based)
 Ask first (AskUserQuestion, one round): which parts the story should chain (all modules, or a range), whether they want the solved exam, how many questions, and whether analogies stay off (default off for technical courses).
 - The story: all lessons as one chain of chapters. Each chapter has a one-line hook (the problem it solves), the key points with their numbers, and a "Next" bridge saying why it leads to the following chapter. Facts come only from the packs; cite as "Part N".
-- The solved exam: questions of the types the user names (or the pack's quiz, card and self-check types), with full worked answers and marks. Check every number by computing it in Python (integers exactly, decimals to the places they are written with), and fix any answer that does not match before building. Print the total marks.
+- The solved exam: questions of the types the user names (or the pack's quiz, card and self-check types), with full worked answers. Every number is checked in Python: give each question `check=(expression, stated_value)` and the build stops on a mismatch. Marks are summed and printed.
 - A one-page formula sheet at the end.
-- Build it like the packs: one HTML file rendered to a colour A4 PDF, in the order story, solved exam, formula sheet, with the source of each answer under it and the small credit line at the very end. For a second solved exam, write different questions, not a reshuffle, and leave the story out.
+- Build: copy `templates/story_template.py` to the course folder, fill in STORY, EXAM and FORMULAS, then `python3 scripts/story_exam_pdf.py story_content.py OUT.pdf` (add `--exam-only` for a second solved exam without the story; make a second exam with different questions, not a reshuffle). Colour A4, with the small credit line at the end and no signature. The build stops if a checked number does not match (integers exactly, decimals to the places they are written with).
 - State plainly in the final message that nothing was predicted about the real exam and that the solved questions are practice, not leaked questions.

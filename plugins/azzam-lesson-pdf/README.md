@@ -19,8 +19,8 @@ Turns a lesson's slides or textbook chapter into a short study PDF, with the sou
 - A summary that follows your lesson's own order
 - Definitions, in the material's words and in plain words
 - The hardest ideas explained, each with a self-check question
-- Flashcards, fill-in sentences and a short quiz, with answers
-- For several modules: a cover, a contents table and page numbers
+- Flashcards, fill-in sentences and a short quiz with answers, from easy to hard and mostly about the core ideas
+- For several modules: a contents table and page numbers
 - On request: a coverage check, or a one-story guide with a solved practice exam
 
 It uses only the material you share. Anything added is labelled "Extra (not in the slides or book)", and it never predicts exam questions.
@@ -35,7 +35,13 @@ Attach your own slides, or the sample in `examples/sample-lesson.md`.
 
 ## How it works
 
-Claude reads your files, asks about anything unclear, writes the content, and builds the PDF in your workspace with the tools already there. It then checks that every point in your material is covered. The plugin holds only written instructions, with no scripts: Claude writes the code it needs in your workspace.
+Claude reads your files, asks about anything unclear, and writes the content. Three small Python scripts then run in your Claude workspace:
+
+- `build_pack.py` checks that every point in your material is covered, checks the questions, and draws the PDF with the same layout every time
+- `check_counts.py` compares the lessons of a course and points out a short one
+- `story_exam_pdf.py` makes the optional one-story guide and solved practice exam
+
+The scripts read only the content Claude wrote for your lesson and write only the PDF. `build_pack.py` also starts the Chromium browser already in the workspace to print the page as a PDF, and runs `fc-list` and `fc-match` to find the font. They open no network connection and install nothing.
 
 ## Privacy
 

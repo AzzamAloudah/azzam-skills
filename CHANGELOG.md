@@ -1,5 +1,13 @@
 # الجديد | What's new
 
+## Lesson PDF 2.4.0
+
+- **Lesson PDF فقط:** نفس تصميم Lesson Pack الثابت ونفس فحص الأسئلة بدون الصوت
+
+English
+
+- **Lesson PDF only:** the same fixed layout and question checks as Lesson Pack, without the audio
+
 ## 2.4.0 (2026-12-29)
 
 - **Lesson Pack:** أسئلة أفضل: أغلبها على الأفكار الأساسية ومرتبة من السهل إلى الصعب ومستوى كل سؤال مكتوب بجانبه
