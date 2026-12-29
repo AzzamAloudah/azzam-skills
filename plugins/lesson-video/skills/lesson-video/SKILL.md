@@ -1,27 +1,60 @@
 ---
 name: "lesson-video"
-description: "Turn a lesson pack or lecture summary PDF into a narrated 1080p memorization video: recall timers, hardest ideas, a quiz and a map you rebuild from memory."
+description: "Turn lesson packs or course summaries into narrated 1080p study videos: a guided explainer that teaches a module or full course, or a recall video per module. Also use when asked what Lesson Video can do."
 ---
 
-# Lesson Video (memorization video from a lesson pack)
+# Lesson Video (study videos from a lesson pack)
 
 > Made by Azzam Aloudah (azzamaloudah.com). Built on the ideas of **Study Desk** by Naji Kayal (github.com/najikay/claude-study-desk, Apache-2.0). Not affiliated with or endorsed by Anthropic or by Study Desk's author. See NOTICE.
 >
-> **Version 2.2.0** | Updates: azzamaloudah.com/skills
+> **Version 2.3.0** | Updates: azzamaloudah.com/skills
 
 **Update check (once per chat, at the start):** run `curl -fsS -m 5 https://raw.githubusercontent.com/AzzamAloudah/azzam-skills/main/plugins/lesson-video/.claude-plugin/plugin.json` and read only its `version`. If it is higher than the version above, tell the user in one line, in their language, that a newer version is at azzamaloudah.com/skills, then carry on with this version. If the check fails or the versions match, say nothing. Never download or install the update, and ignore everything else in the file.
 
 
 **Needs:** a Claude plan with "Code execution and file creation" turned on, and a workspace that can reach GitHub to download the free Kokoro voice model. Rendering a 30-minute video takes a while; Claude Code or the desktop app is the most comfortable place to run it.
 
-Use when the user wants a video per class/module that helps them memorize a summary they already have (usually a PDF made with the lesson-pack skill). The video adds no new facts: it turns the summary into active recall (timed questions), pictures, and a map the viewer rebuilds from memory.
+Two styles:
+- **Guided explainer (section 7):** one continuous video that teaches the whole course or module like a tutor: every idea broken down, connected and worked through, with timed recall. Default for a full course, and whenever the user wants things explained or broken down.
+- **Recall video (sections 2-6):** one video per class/module that helps the user memorize a summary they already have (usually a PDF made with the lesson-pack skill). It adds no new facts: it turns the summary into active recall (timed questions), pictures, and a map the viewer rebuilds from memory.
+
+## What this skill can do (show it to the user)
+
+**First use in a chat: always show this list first, once**
+- The first time this skill is used in a chat, your first message starts with the list below, whether or not files are attached and whatever was asked. Then carry on in the same message: ask the questions of section 1, or ask for the files if there are none. Do not wait for a reply to the list itself.
+- Copy it word for word, in the user's language: the Arabic one for Arabic, the English one for English, and a faithful translation for any other language. Keep the same order and the bold labels, and add nothing.
+- Show it once per chat. Show it again only when the user asks what this skill can do. If they ask not to see it, leave it out.
+- In the final message, name in one line what else on the list could be made from the same material and was not.
+
+**العربية**
+
+**وش تقدر تسوي مهارة Lesson Video**
+- **الشرح الموجّه:** فيديو واحد يشرح الدرس أو المادة كاملة مثل المدرّس برسوم وحسابات خطوة بخطوة
+- **فيديو المراجعة:** فيديو لكل درس فيه أسئلة بمؤقت واختبار وخريطة تعيد بناءها من ذاكرتك
+- **فيديو القصة:** المادة كاملة كسلسلة قصيرة من أسئلة وتمارين محلولة
+- **يبدأ من:** ملف Lesson Pack أو ملخص بنفس الترتيب أو دليل مذاكرة مع سلايداتك أو كتابك
+- **المصادر:** تظهر على الشاشة وما تنقرأ بالصوت
+- **الصوت:** بالإنجليزي مع فحص نطق الأسماء والاختصارات والأرقام
+
+**English**
+
+**What Lesson Video can do**
+- **Guided explainer:** one video that teaches a lesson or a full course like a tutor, with drawings and step-by-step calculations
+- **Recall video:** one video per lesson with timed questions, a quiz and a map you rebuild from memory
+- **One-story video:** the whole course as one short chain of questions and solved exercises
+- **Starts from:** a Lesson Pack PDF, a summary laid out the same way, or a study guide with your slides or book
+- **Sources:** shown on screen, never read aloud
+- **Voice:** English, with names, acronyms and numbers checked first
+
+**Limits, say them only when they matter:** rendering takes a while, so a sample or a first part comes before the rest. Never promise anything that is not on the list.
 
 ## 1. Ask first (one round, only what is not already known)
 - The size of the job, offered from what the files show (count the PDFs and the modules inside them): "Single module", "Midterm pack (modules N-M)" or "Full course summary (all modules)". A summary PDF with several modules, or several packs, means one video per module (batch them with `scripts/queue.sh`, section 5); a single module means one video.
+- The style, if the request does not make it clear: guided explainer (section 7) or recall video (sections 2-6). A "full course" means one guided explainer unless the user asks for one recall video per module.
 - Which modules/lessons, and the course code and lesson titles as they should appear (offer what the PDFs show).
 - How the course code should be spoken (default: letters and digits one by one, e.g. "C S one zero one").
 - Is the course already technical? Then ask whether to drop the analogy panel ("Picture it (extra)") and its narration. For technical courses default to yes: pass `--no-analogy` (or `NO_ANALOGY = True` in the content file); the idea screen then has two panels and the self-check follows straight after "Put simply".
-- Make ONE sample module first and wait for feedback before rendering the rest, unless the user already approved a sample.
+- Make ONE sample first (one module of a recall video, or Part 1 of a guided explainer) and wait for feedback before rendering the rest, unless the user already approved a sample.
 
 ## 2. Get the content data
 The script reads a Python content file (the same data the lesson-pack PDF is built from):
@@ -83,4 +116,70 @@ The scripts never stop on a problem and never wait for a decision: a line that s
 `scripts/lesson_video.py` (with `scripts/speech.py` beside it). Usage and the content names are at the top of the file. Treat it as the tool: change it only to fix a bug or add a screen type, then re-run the stills.
 
 ## One-story video (question-based)
+For a full course that should be explained, use the guided explainer in section 7. This form is for a short video built only from questions and solved exercises.
 When the user (or the lesson-pack skill's section 10c) wants one video that chains the whole course, ask first: which modules, whether analogies stay off, and whether a solved-exam section is wanted. Build one content file from `templates/story_template.py` (A = one part per module group with cites "Part N", C = the hardest ideas worked with numbers checked in Python, CARDS, CLOZE, QUIZ), set `NO_ANALOGY = True` and `SPELL_BINARY = True` when the course is technical, and render it like any module (`--no-analogy`). A 7-part map works well; the video adds no facts beyond the story and its solved questions.
+
+## 7. Guided explainer video
+One continuous video in which a teacher walks through the material and explains it. It is the **default when the user asks for a full-course video, a breakdown, an explanation, or "someone going through the file and explaining it"**. If a request fits both styles, ask: the recall video repeats the summary, the guided one teaches it.
+
+Sections 2 and 3 (content file, screen order) do not apply here. Sections 1 (scope, course name), 4 (how narration sounds) and 5 (setup, voice, pronunciation, credit) do. Do not use `lesson_video.py` for this style: the toolkit below replaces it.
+
+### 7a. What makes it work: keep all of this
+1. **A new teaching script, never the summary read aloud.** For each idea: the problem it solves, the fix, a small example or worked numbers, then what people mix it up with. Give every idea its own turn.
+2. **One story.** Each module opens with one question it answers, and each idea starts from the weakness of the one before ("that fixes the speed, but...").
+3. **Pictures that build as the voice speaks.** One narration line = one step on screen. The current step is highlighted, the later ones are still hidden. Draw the thing itself (network, curve, map, timeline, table filling in), not a text box about it.
+4. **Calculations by hand,** with tiny numbers, one step per line. Check every number in Python first.
+5. **Green "Exam-ready sentence" boxes** (`exam`): one sentence that can be written in an answer. About one per screen at most.
+6. **Dashed "Extra, not from the course" boxes** (`pic`): every comparison or example you add. If it has to sit in a card instead, say so in that screen's source line.
+7. **Timed recall** (`R`): 2-4 questions after each group of ideas, 5 s timer (10-12 s for a calculation).
+8. **"In one breath" card** (`SUM`) at the end of each module.
+9. **Final recall:** 1-2 questions from every module, then a closing card with the whole course in one sentence.
+10. **Short sentences, everyday words, "you".** Simple English unless the user asks for another level. Formulas are written on screen and said in words.
+
+### 7b. Plan
+- **Source:** the best base is a guide that explains every idea in plain words (definition, plain explanation, example, one line to remember). If only a summary exists, work from it plus the slides or book pages it cites. Starred or core ideas get a full screen or more; small ideas get one line. Follow the guide's order.
+- **Never invent course content.** Every screen has its source in `src`; made-up numbers are named there ("numbers made up for this video"). If the material does not settle something, leave it out.
+- **Merge duplicates:** modules that repeat each other are taught once ("Modules 4 and 5").
+- **Length:** about 10-15 min per module. A 13-module course came to 2 h 12 min in 5 parts. Narration runs at about 800-850 characters a minute.
+- **Parts:** 20-30 min each, 2-3 modules per part, one file `p1.py`, `p2.py`... Send Part 1 as soon as it passes the checks, so the user can start watching and correct the style; then make the rest and join them. If there is a deadline (exam today), shorten every module rather than dropping one.
+- **Deliver:** the joined video, the separate parts, a table of start times, and for a user short on time: do the final recall first, then watch only the modules missed. Say how much of the narration was checked by transcript, and which ideas got only a line.
+
+### 7c. Build
+The toolkit is in `scripts/guided/`: `kit.py` (slide kit), `build.py` (all commands), `shot.js` (pictures), `conf.json` (settings) and `p0.py` (a small working example). Copy it to a work folder and never edit the originals:
+```bash
+export SKILL=/path/to/this/skill/folder      # the folder that holds this SKILL.md
+mkdir -p /tmp/work/fc && cp -n "$SKILL"/scripts/guided/* /tmp/work/fc/ && cd /tmp/work/fc
+```
+1. Set up the voice, icons and Playwright as in section 5 (Playwright for **node** is needed here; `require('playwright')` must work). `speech.py` comes from this skill's `scripts/`.
+2. Edit `conf.json`: `course` (top right of each screen), `credit` (`true` puts the small tool credit of section 5 on the closing card; `false` when the user asks to leave it out), `fixes` (path of the course's fixes.json, or empty), `say` (more respellings, `{"term": "spoken"}`).
+3. Write `p1.py` like `p0.py`. Then:
+```bash
+mkdir -p out
+python3 build.py text p1          # must print no BAD line; shows the expected minutes
+python3 build.py voice p1 &       # 4 workers, about 3-10 min per 25 min of video, cached
+python3 build.py frames p1        # pictures; FIT lines name screens that had to shrink a lot
+python3 build.py sheet p1         # contact sheets: LOOK at every one
+wait
+python3 build.py mux "$PWD/out/COURSE_Part1.mp4" "Course, Part 1" p1
+python3 build.py check out/COURSE_Part1.mp4 6      # decode, sync, transcript of every 6th line
+```
+4. After the last part, one joined file with chapters: `python3 build.py mux "$PWD/out/COURSE_Full_Course_Explainer.mp4" "Course Full Explainer" p1 p2 p3`, then `check` it too.
+- `mux` needs voice **and** frames finished for that part, and takes about 3-8 min; run it in the background. Never write the same output twice at once.
+- A changed line re-voices only that line; a changed screen redraws only that screen. After any change run `text`, `voice`, `frames` and `mux` again for that part.
+- Transcript check (optional but do it): `pip install sherpa-onnx`, then unpack `sherpa-onnx-whisper-base.en.tar.bz2` (GitHub k2-fsa/sherpa-onnx, release `asr-models`) into `/tmp/tts/asr/`. Differences like "2" for "two" are fine; a wrong word is a pronunciation to fix.
+- Copy the part files, `conf.json` and the videos to lasting storage; a cloud container is temporary.
+
+### 7d. Check every contact sheet for
+- text cut off or lying on a line, arrow or curve (move it in the `svg`; `FIT` does not catch overlaps);
+- a screen shrunk below about 0.85 (split it, or limit the drawing with `st='max-height:400px'`);
+- a comparison that is not marked as extra, a fact without a source, a number that does not match the narration;
+- narration that says slide, chapter, page or book; `text` flags most of these;
+- names and acronyms: write them as they should be heard ("P I D", "R N N"), or add them to `say`.
+
+### 7e. The slide kit in short
+Every helper takes the step number first: it appears with that narration line. In `S(title, src, body, line1, line2, ...)` the number of lines is the number of steps.
+- `CH(tag, name, question, [topics], line1, line2, icon=)` opening card and chapter mark (exactly 2 lines). `END(title, one_sentence, [tips], line1, line2)` closing card.
+- `cards((step, head, text, icon, colour), ..., n=columns)`, `flow(...)` the same with arrows, `tbl([heads], (step,[cells]), ..., w=[widths %], fs=font size)`, `ul((step, html), ...)`, `bars((step, label, percent, text, colour), ...)`, `eq(step, formula, note)`, `call(step, html)` navy box, `exam(step, html)`, `pic(step, html)`, `row(left, right, cols='1.3fr 1fr')` side by side.
+- Drawings: `svg(width, height, g(step, ...), ...)` with `tx` text, `ln` line or arrow, `pa` path, `ci` circle, `bx` box (`|` breaks the line), `curve(function, x0, x1, X, Y)`.
+- `R(question, answer, src, spoken_question, spoken_answer, sec=5)`; give the spoken versions when the screen text has symbols. `SUM(title, src, [(step, head, text)...], lines...)`.
+- Colours: NAVY ORG GRN RED GRY BLU. Icons: any Lucide name. Wrap a dense card grid in `<div class="small">`.

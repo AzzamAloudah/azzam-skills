@@ -8,7 +8,9 @@
 |---|---|
 | **Lesson Pack** | تحوّل سلايدات الدرس أو فصل الكتاب إلى ملف PDF قصير وموثّق ومعه ملخص صوتي |
 | **Lesson PDF** | نسخة Lesson Pack بدون الصوت، ملف PDF فقط |
-| **Lesson Video** | تحوّل ملخص الدرس إلى فيديو مراجعة بصوت فيه أسئلة بمؤقت واختبار |
+| **Lesson Video** | تحوّل ملخص الدرس إلى فيديو مراجعة، أو فيديو يشرح المادة كاملة مثل المدرّس |
+
+أول ما تستخدم المهارة في محادثة تعرض لك كل اللي تقدر تسويه
 
 ## الإضافة مع التحديثات
 
@@ -44,7 +46,9 @@ Free study skills for Claude by [Azzam Aloudah](https://azzamaloudah.com)
 |---|---|
 | **Lesson Pack** | Turns lesson slides or a textbook chapter into a short cited PDF and an audio summary |
 | **Lesson PDF** | Lesson Pack without the audio, only the PDF |
-| **Lesson Video** | Turns a lesson pack into a narrated review video with timed questions and a quiz |
+| **Lesson Video** | Turns a lesson pack into a narrated review video, or a guided explainer that teaches a whole course like a tutor |
+
+The first time you use a skill in a chat, it lists everything it can do
 
 ## Add with updates
 

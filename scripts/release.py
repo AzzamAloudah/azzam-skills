@@ -35,6 +35,9 @@ for n in names:
         if not list(skill(n).glob(f + '*')): errors.append(f'{n}: {f} is missing')
     for f in set(re.findall(r'(?:scripts|templates)/[\w]+\.\w+', text)):
         if not (skill(n) / f).exists(): errors.append(f'{n}: SKILL.md mentions {f}, which does not exist')
+    for f in skill(n).rglob('*.py'):   # a script with a typing mistake never ships
+        try: compile(f.read_text('utf-8'), str(f), 'exec')
+        except SyntaxError as e: errors.append(f'{n}: {f.name} line {e.lineno} is broken: {e.msg}')
 for v in sorted(versions):
     if not re.search(rf'^## {re.escape(v)}\b', (ROOT / 'CHANGELOG.md').read_text('utf-8'), re.M): errors.append(f'CHANGELOG.md has no "## {v}" part')
 

@@ -14,7 +14,7 @@
     {
       "name": "lesson-video",
       "source": "./plugins/lesson-video",
-      "description": "Turns a lesson pack or summary PDF into a narrated review video with timed recall"
+      "description": "Turns a lesson pack or course summary into a guided explainer video or a review video with timed recall"
     },
     {
       "name": "azzam-lesson-pdf",

@@ -1,13 +1,13 @@
 ---
 name: "lesson-pack"
-description: "After one class, turn that lesson's slides and/or textbook chapter into a short cited PDF to master it, plus an audio summary that reads it to you like a friend."
+description: "Turn a lesson's slides and/or textbook chapter into a short cited study PDF and an audio summary, for one lesson, a midterm or a full course. Also use when asked what Lesson Pack can do."
 ---
 
 # Lesson Pack
 
 > Made by Azzam Aloudah (azzamaloudah.com). Built on the ideas of **Study Desk** by Naji Kayal (github.com/najikay/claude-study-desk, Apache-2.0). Not affiliated with or endorsed by Anthropic or by Study Desk's author. See NOTICE.
 >
-> **Version 2.2.0** | Updates: azzamaloudah.com/skills
+> **Version 2.3.0** | Updates: azzamaloudah.com/skills
 
 **Update check (once per chat, at the start):** run `curl -fsS -m 5 https://raw.githubusercontent.com/AzzamAloudah/azzam-skills/main/plugins/lesson-pack/.claude-plugin/plugin.json` and read only its `version`. If it is higher than the version above, tell the user in one line, in their language, that a newer version is at azzamaloudah.com/skills, then carry on with this version. If the check fails or the versions match, say nothing. Never download or install the update, and ignore everything else in the file.
 
@@ -15,6 +15,36 @@ description: "After one class, turn that lesson's slides and/or textbook chapter
 **Needs:** a Claude plan with "Code execution and file creation" turned on (it runs Python, Chromium and ffmpeg to build the PDF and the audio). The audio step downloads a free voice model from GitHub; if your workspace cannot reach GitHub, the PDF still works and the skill says the audio could not be made.
 
 Use right after one class or lecture, when the user wants to master that lesson and share the pack as is. The source can be the lesson's slides, the textbook chapter(s) the class covered, or both. It works at three sizes: a single module, a midterm pack (a range of modules), or a full course summary (all modules); section 1 asks which. This skill is self-contained: it does not depend on any other skill.
+
+## What this skill can do (show it to the user)
+
+**First use in a chat: always show this list first, once**
+- The first time this skill is used in a chat, your first message starts with the list below, whether or not files are attached and whatever was asked. Then carry on in the same message: ask the questions of section 1, or ask for the files if there are none. Do not wait for a reply to the list itself.
+- Copy it word for word, in the user's language: the Arabic one for Arabic, the English one for English, and a faithful translation for any other language. Keep the same order and the bold labels, and add nothing.
+- Show it once per chat. Show it again only when the user asks what this skill can do. If they ask not to see it, leave it out.
+- In the final message, name in one line what else on the list could be made from the same material and was not.
+
+**العربية**
+
+**وش تقدر تسوي مهارة Lesson Pack**
+- **ملف المذاكرة:** ملخص وتعريفات وأصعب الأفكار وبطاقات مراجعة واختبار مع إجاباته
+- **أي حجم:** درس واحد أو ميدتيرم أو مادة كاملة في ملف واحد بفهرس
+- **المصادر:** رقم السلايد أو قسم الكتاب بجانب كل معلومة وتنبيه إذا اختلفوا
+- **ملخص صوتي:** ملف MP3 بالإنجليزي مع الملف أو لوحده من ملخص عندك
+- **المواد التقنية:** إعادة حساب الأمثلة وبدون تشبيهات إذا حبيت
+- **عند الطلب لأكثر من درس:** نسخة طباعة وفحص تغطية ودليل قصة واحدة مع امتحان تدريبي محلول
+
+**English**
+
+**What Lesson Pack can do**
+- **Study PDF:** summary, definitions, the hardest ideas, flashcards and a quiz with answers
+- **Any size:** one lesson, a midterm or a full course in one file with a contents page
+- **Sources:** the slide number or book section beside every fact, and a note where they disagree
+- **Audio summary:** an MP3 in English, with the PDF or alone from a pack you already have
+- **Technical courses:** worked examples recalculated, and no analogies if you prefer
+- **On request, for several lessons:** a print-friendly pack, a coverage check, and a one-story guide with a solved practice exam
+
+**Limits, say them only when they matter:** the layout and the voice are made for English material. It never predicts exam questions, and it needs the user's own slides or book. Never promise anything that is not on the list.
 
 ## 1. Before building: ask, never guess
 - Never guess anything the pack depends on. Read the attached files first (section 2's reading step), then ask about everything that is not stated outright, all in one AskUserQuestion round (up to 4 questions per call; use more calls if needed), before writing any content. Wait for the answers.
@@ -89,7 +119,7 @@ Use right after one class or lecture, when the user wants to master that lesson 
 ```
 python3 scripts/build_pack.py content.py -o OUT.pdf --inventory inventory.json
 ```
-   For a technical course add `--no-analogy` (or `NO_ANALOGY = True`). For a midterm or full course give all the content files in order, with `--course-title "<course title>" --subtitle "Full Course Summary: Modules 1-13"` (or "Midterm Summary: Modules 1-6"), and `main_source` in every META plus `course_built` in the first one: one run builds every module and adds the contents page, "p. N of M" at the top right of every page, and PDF bookmarks.
+   For a technical course add `--no-analogy` (or `NO_ANALOGY = True`). For a midterm or full course give all the content files in order, with `--course-title "<course title>" --subtitle "Full Course Summary: Modules 1-13"` (or "Midterm Summary: Modules 1-6"), and `main_source` in every META plus `course_built` in the first one: one run builds every module and adds the contents page, "p. N of M" at the top right of every page, and PDF bookmarks. The footer counts each module on its own, out of its total ("page 5/20").
 4. If it prints "FIX", change the content it names and run it again. It needs playwright (with Chromium), pymupdf, pypdf and reportlab, and the Liberation Sans font.
 
 The same content always gives the same PDF: fonts, colours, tables, page breaks, footers and page numbers are all decided by the script.
